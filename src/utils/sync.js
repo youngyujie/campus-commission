@@ -105,7 +105,12 @@ function diffChanges(prev, now) {
     const upsert = []
     b.forEach((item) => {
       const old = mapA.get(pk(item))
-      if (!old || JSON.stringify(old) !== JSON.stringify(item)) upsert.push(item)
+      if (!old || JSON.stringify(old) !== JSON.stringify(item)) {
+        // 带上「我开始改之前的那份」作为基线：服务端据此只覆盖我真正改过的字段，
+        // 并发编辑时不会被整条覆盖（字段级三方合并）。老服务端会忽略 _base。
+        if (old) upsert.push(Object.assign({}, item, { _base: old }))
+        else upsert.push(item)
+      }
     })
     const remove = []
     a.forEach((item) => {

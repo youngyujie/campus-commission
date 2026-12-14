@@ -830,6 +830,19 @@ function ownsRecord(name, rec, uid) {
   }
 }
 
+// 字段级三方合并：base=客户端开始编辑时的快照，incoming=客户端新值，current=服务端当前值。
+// 规则：客户端真正改过的字段（与 base 不同）覆盖服务端；没改的字段保留服务端值。
+// 没有 base 的老客户端退回整条覆盖（LWW），保证兼容。
+function mergeRecord(base, incoming, current) {
+  if (!base || typeof base !== 'object') return Object.assign({}, incoming)
+  const out = Object.assign({}, current)
+  Object.keys(incoming).forEach((k) => {
+    if (k === '_base') return
+    if (JSON.stringify(incoming[k]) !== JSON.stringify(base[k])) out[k] = incoming[k]
+  })
+  return out
+}
+
 function applyChanges(changes, me) {
   if (!db.data) db.data = {}
   const d = db.data
@@ -860,25 +873,38 @@ function applyChanges(changes, me) {
       patch.upsert.forEach((item) => {
         if (!item || !item.id) return
         const i = list.findIndex((x) => x.id === item.id)
+        // 客户端带的基线快照（字段级合并用），落盘前必须剥离，不能进数据库/下发
+        const base = item._base
+        const incoming = Object.assign({}, item)
+        delete incoming._base
+
         if (i >= 0) {
           // 改已有记录：原记录或新记录任一方归自己才允许
           // （接单时 assigneeId 变成自己，所以「新记录归自己」这条必须放行）
-          if (!isAdmin && !ownsRecord(name, list[i], uid) && !ownsRecord(name, item, uid)) return
-          let next = item
+          if (!isAdmin && !ownsRecord(name, list[i], uid) && !ownsRecord(name, incoming, uid)) return
+          const serverRev = Number(list[i].rev) || 0
+          const clientRev = Number(incoming.rev) || 0
+          let next
+          if (clientRev && clientRev !== serverRev && base) {
+            // 冲突：只覆盖客户端真正改过的字段，其余保留服务端值
+            next = mergeRecord(base, incoming, list[i])
+          } else {
+            // 版本一致 / 老客户端无 rev → 整条覆盖（保持旧行为）
+            next = incoming
+          }
+          next.rev = serverRev + 1
           // 密码只能走 /api/register 与 /api/reset-password，同步接口一律不认。
           // 否则任何登录用户都能用 /api/sync 直接改掉自己的密码。
-          if (name === 'users') {
-            next = Object.assign({}, item)
-            next.password = list[i].password
-          }
+          if (name === 'users') next.password = list[i].password
           list[i] = next
           markChange(name, next.id, 'upsert')
         } else {
           // 新增：必须归自己名下
-          if (!isAdmin && !ownsRecord(name, item, uid)) return
-          if (name === 'users' && !isHashedPassword(item.password)) item.password = ''
-          list.push(item)
-          markChange(name, item.id, 'upsert')
+          if (!isAdmin && !ownsRecord(name, incoming, uid)) return
+          if (name === 'users' && !isHashedPassword(incoming.password)) incoming.password = ''
+          incoming.rev = 1
+          list.push(incoming)
+          markChange(name, incoming.id, 'upsert')
         }
         touched++
       })
