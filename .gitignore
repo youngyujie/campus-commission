@@ -20,6 +20,9 @@ Thumbs.db
 # 服务端运行时生成的数据与密钥（勿提交）
 server/access-key.txt
 server/data.json
+server/data.sqlite
+server/data.sqlite-wal
+server/data.sqlite-shm
 server/uploads/
 server/backups/
 

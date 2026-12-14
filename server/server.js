@@ -11,10 +11,12 @@ const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 const zlib = require('zlib')
+const { SqlStore } = require('./db.js')
 
 const PORT = Number(process.env.PORT) || 3000
 const ROOT = __dirname
 const DATA_FILE = path.join(ROOT, 'data.json')
+const SQL_FILE = path.join(ROOT, 'data.sqlite')
 const KEY_FILE = path.join(ROOT, 'access-key.txt')
 const PUBLIC_DIR = path.join(ROOT, 'public')
 const UPLOAD_DIR = path.join(ROOT, 'uploads')
@@ -482,14 +484,39 @@ function loadFrom(file) {
   db = { version: Number(raw.version) || 1, data: raw.data }
 }
 
-function load() {
+let sqlStore = null
+
+function loadSql() {
+  try {
+    sqlStore = new SqlStore(SQL_FILE)
+    sqlStore.open()
+    const got = sqlStore.loadAll()
+    if (got && got.data && Array.isArray(got.data.users)) {
+      db = got
+      console.log('[数据] 已从 SQLite 载入，版本', db.version)
+      return true
+    }
+    console.log('[数据] SQLite 为空，尝试 data.json / 备份')
+    return false
+  } catch (e) {
+    console.error('[数据] SQLite 不可用：', e.message, '（回退 data.json）')
+    try {
+      if (sqlStore) sqlStore.close()
+    } catch (e2) {
+      /* 忽略 */
+    }
+    sqlStore = null
+    return false
+  }
+}
+
+function loadJsonOrBackup() {
   if (!fs.existsSync(DATA_FILE)) return
   try {
     loadFrom(DATA_FILE)
     console.log('[数据] 已载入 data.json，版本', db.version)
   } catch (e) {
     console.error('[数据] data.json 读取失败：', e.message)
-    // 尝试用最新备份恢复
     let recovered = false
     try {
       ensureDir(BACKUP_DIR)
@@ -515,7 +542,34 @@ function load() {
   }
 }
 
+function load() {
+  // SQLite 优先；空库或损坏则回退老的 data.json / 备份路径
+  if (!loadSql()) loadJsonOrBackup()
+  // JSON 侧有数据而 SQLite 空 → 自动迁移一次（免去手工跑脚本）
+  if (sqlStore && db.data && !sqlStore.loadAll()) {
+    try {
+      sqlStore.saveAll(db)
+      console.log('[数据] 已把 data.json 自动迁移到 SQLite')
+    } catch (e) {
+      console.error('[数据] 自动迁移失败：', e.message)
+    }
+  }
+}
+
 function save() {
+  // 主存储：SQLite（单事务原子写）。失败不让整个服务挂掉，降级为仅写 JSON。
+  if (sqlStore) {
+    try {
+      sqlStore.saveAll(db)
+    } catch (e) {
+      console.error('[存储] SQLite 写入失败：', e.message)
+    }
+  }
+  // 镜像：data.json 继续保留，供备份 / 回退 / 直接拷走使用
+  saveJsonMirror()
+}
+
+function saveJsonMirror() {
   const json = JSON.stringify(db)
   const tmp = DATA_FILE + '.tmp'
   let fd = null
@@ -1083,7 +1137,8 @@ const server = http.createServer(async (req, res) => {
       messages: (d.messages || []).length,
       dataKB: dataKB,
       lastSaveAt: lastSaveAt,
-      memMB: Math.round(process.memoryUsage().rss / 1048576)
+      memMB: Math.round(process.memoryUsage().rss / 1048576),
+      storage: sqlStore ? 'sqlite+json-mirror' : 'json-only',
     })
     return
   }
@@ -1523,7 +1578,7 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log('  访问口令：  已关闭（任何人打开网址即可访问）')
     console.log('  分享链接：  http://<公网IP>:' + PORT + '/')
   }
-  console.log('  数据文件：  ' + DATA_FILE)
+  console.log('  数据文件：  ' + SQL_FILE + '（主）+ ' + DATA_FILE + '（镜像）' + (sqlStore ? '' : ' [SQLite 不可用，仅 JSON]'))
   console.log('  口令文件：  ' + KEY_FILE)
   console.log('  图片目录：  ' + UPLOAD_DIR)
   console.log('  备份目录：  ' + BACKUP_DIR + '（保留最近 ' + BACKUP_KEEP + ' 份）')
