@@ -1,5 +1,7 @@
 # 校园委托 · Campus Commission
 
+[![CI](https://github.com/youngyujie/campus-commission/actions/workflows/ci.yml/badge.svg)](https://github.com/youngyujie/campus-commission/actions/workflows/ci.yml)
+
 > 仅限本校学生的小额校园互助平台：发一条订单，自由接单，押金保障，信用沉淀。
 
 一个跑在浏览器里的校园委托平台，包含**学生端**和**管理员后台**两套角色，覆盖发单、自由接单、交付、验收、评价、押金、纠纷仲裁的完整闭环。

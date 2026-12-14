@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # 后端与同步层都是零依赖同步脚本，node --check 能挡住语法错误
+      - name: 语法检查
+        run: |
+          node --check server/server.js
+          node --check server/db.js
+          node --check server/ai.js
+          node --check server/migrate-json-to-sqlite.js
+          node --check tests/api.spec.js
+          cp src/utils/sync.js /tmp/cc-sync.mjs && node --check /tmp/cc-sync.mjs
+
+      # 8 条主链路接口测试：脚本自起一个隔离服务实例，不依赖外部数据库
+      - name: 接口冒烟（8 条主链路）
+        run: node --test tests/api.spec.js

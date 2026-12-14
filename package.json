@@ -8,6 +8,9 @@
     "dev:mp-weixin": "uni -p mp-weixin",
     "build:h5": "uni build",
     "build:mp-weixin": "uni build -p mp-weixin",
+    "build:single": "node scripts/build-single.js",
+    "test": "node --test tests/api.spec.js",
+    "check": "node --check server/server.js && node --check server/db.js && node --check server/ai.js && node --check server/migrate-json-to-sqlite.js && node --check tests/api.spec.js",
     "migrate:sqlite": "node server/migrate-json-to-sqlite.js"
   },
   "dependencies": {
