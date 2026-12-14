@@ -1,7 +1,10 @@
 // 校园委托 · 后端服务
 // 纯 Node，零依赖：一个进程同时提供 API 和网页
-// 数据存 data.json（备份 = 复制这个文件）
-// 安全：所有 /api/*（除 ping）都要带访问口令 x-cc-key；users 里的 password 永不下发
+// 数据存 data.json（原子写 + fsync + 定时备份到 backups/）
+// 安全：① 所有 /api/*（除 ping）都要带访问口令 x-cc-key
+//       ② 密码 scrypt 加盐哈希，服务端不可逆，password 字段永不下发
+//       ③ 接口按 IP 限流，登录失败 5 次锁定 10 分钟
+//       ④ 会话 token 为 HMAC 签名，带 7 天有效期
 
 const http = require('http')
 const fs = require('fs')
@@ -14,6 +17,31 @@ const ROOT = __dirname
 const DATA_FILE = path.join(ROOT, 'data.json')
 const KEY_FILE = path.join(ROOT, 'access-key.txt')
 const PUBLIC_DIR = path.join(ROOT, 'public')
+const UPLOAD_DIR = path.join(ROOT, 'uploads')
+const BACKUP_DIR = path.join(ROOT, 'backups')
+
+// 上传限制：单张图片 3MB（base64 后约 4MB），只收常见图片格式
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024
+const UPLOAD_MIME = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif'
+}
+
+// 文件头校验：光看 Content-Type 不够，防止把别的文件改名成图片传上来
+function looksLikeImage(buf, mime) {
+  if (!buf || buf.length < 12) return false
+  const b = buf
+  if (mime === 'image/jpeg' || mime === 'image/jpg') return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
+  if (mime === 'image/png') return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+  if (mime === 'image/gif') return b.slice(0, 4).toString('ascii') === 'GIF8'
+  if (mime === 'image/webp') {
+    return b.slice(0, 4).toString('ascii') === 'RIFF' && b.slice(8, 12).toString('ascii') === 'WEBP'
+  }
+  return false
+}
 
 // 需要同步的集合（sessionUserId 是设备本地的，不参与同步）
 const COLLECTIONS = [
@@ -96,6 +124,145 @@ function keyOk(req, parsed) {
   const h = String(req.headers['x-cc-key'] || '').trim()
   const q = String(parsed.searchParams.get('key') || '').trim()
   return h === ACCESS_KEY || q === ACCESS_KEY
+}
+
+// ---------------- 密码：scrypt 加盐哈希 ----------------
+// 存储格式：scrypt$N$r$p$salt(hex)$hash(hex)
+// 老数据是明文，启动时自动升级一次；之后内存与 data.json 里都不再有明文密码。
+const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 32, saltlen: 16 }
+
+function hashPassword(pwd) {
+  const salt = crypto.randomBytes(SCRYPT.saltlen)
+  const key = crypto.scryptSync(String(pwd), salt, SCRYPT.keylen, {
+    N: SCRYPT.N,
+    r: SCRYPT.r,
+    p: SCRYPT.p,
+    maxmem: 64 * 1024 * 1024
+  })
+  return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString('hex'), key.toString('hex')].join('$')
+}
+
+function isHashedPassword(v) {
+  return typeof v === 'string' && v.indexOf('scrypt$') === 0
+}
+
+// 返回 { ok, legacy }：legacy=true 表示命中老明文，调用方应顺手升级成哈希
+function verifyPassword(input, stored) {
+  const raw = String(input === undefined || input === null ? '' : input)
+  const saved = String(stored === undefined || stored === null ? '' : stored)
+  if (!isHashedPassword(saved)) {
+    return { ok: saved === raw, legacy: true }
+  }
+  const parts = saved.split('$')
+  if (parts.length !== 6) return { ok: false, legacy: false }
+  const N = Number(parts[1])
+  const r = Number(parts[2])
+  const p = Number(parts[3])
+  if (!N || !r || !p) return { ok: false, legacy: false }
+  let expect
+  try {
+    expect = Buffer.from(parts[5], 'hex')
+  } catch (e) {
+    return { ok: false, legacy: false }
+  }
+  let actual
+  try {
+    actual = crypto.scryptSync(raw, Buffer.from(parts[4], 'hex'), expect.length, {
+      N,
+      r,
+      p,
+      maxmem: 64 * 1024 * 1024
+    })
+  } catch (e) {
+    return { ok: false, legacy: false }
+  }
+  if (actual.length !== expect.length) return { ok: false, legacy: false }
+  try {
+    return { ok: crypto.timingSafeEqual(actual, expect), legacy: false }
+  } catch (e) {
+    return { ok: false, legacy: false }
+  }
+}
+
+// 启动时把历史明文密码批量升级为哈希
+function upgradeLegacyPasswords() {
+  if (!db.data || !Array.isArray(db.data.users)) return 0
+  let n = 0
+  db.data.users.forEach((u) => {
+    if (!u || !u.password) return
+    if (isHashedPassword(u.password)) return
+    u.password = hashPassword(u.password)
+    n++
+  })
+  if (n > 0) {
+    commit()
+    console.log('[安全] 已将 ' + n + ' 个账号的明文密码升级为 scrypt 哈希')
+  }
+  return n
+}
+
+// ---------------- 限流与登录锁定 ----------------
+const RATE_WINDOW_MS = 60 * 1000
+const RATE_MAX = Number(process.env.CC_RATE_MAX) || 300 // 每 IP 每分钟
+const LOGIN_MAX_FAIL = 5
+const LOGIN_LOCK_MS = 10 * 60 * 1000
+
+const rateBuckets = new Map() // ip -> { count, resetAt }
+const loginFails = new Map() // ip|account -> { count, until }
+
+function clientIp(req) {
+  const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+  if (xf) return xf
+  return (req.socket && (req.socket.remoteAddress || '')) || 'unknown'
+}
+
+// 令牌桶（简单计数窗口）。返回 false 表示这一分钟额度用完。
+function rateOk(ip) {
+  const now = Date.now()
+  let b = rateBuckets.get(ip)
+  if (!b || now > b.resetAt) {
+    b = { count: 0, resetAt: now + RATE_WINDOW_MS }
+    rateBuckets.set(ip, b)
+  }
+  b.count += 1
+  // 顺手清理过期桶，避免 Map 无限增长
+  if (rateBuckets.size > 5000) {
+    rateBuckets.forEach((v, k) => {
+      if (now > v.resetAt) rateBuckets.delete(k)
+    })
+  }
+  return b.count <= RATE_MAX
+}
+
+function loginKey(req, account) {
+  return clientIp(req) + '|' + String(account || '').trim().toLowerCase()
+}
+
+function loginLocked(key) {
+  const rec = loginFails.get(key)
+  if (!rec || !rec.until) return 0
+  const left = rec.until - Date.now()
+  if (left <= 0) {
+    loginFails.delete(key)
+    return 0
+  }
+  return left
+}
+
+function markLoginFail(key) {
+  const now = Date.now()
+  let rec = loginFails.get(key)
+  if (!rec || (rec.until && now > rec.until)) rec = { count: 0, until: 0 }
+  rec.count += 1
+  if (rec.count >= LOGIN_MAX_FAIL) {
+    rec.until = now + LOGIN_LOCK_MS
+    rec.count = 0
+  }
+  loginFails.set(key, rec)
+}
+
+function clearLoginFail(key) {
+  loginFails.delete(key)
 }
 
 // ---------------- 会话令牌 ----------------
@@ -246,25 +413,249 @@ function filterFor(me) {
 }
 
 // ---------------- 存储 ----------------
+// 仍然是 data.json（零依赖、方便带走），但补齐了工程上该有的东西：
+//   · 原子写：先写 .tmp，fsync 落盘，再 rename
+//   · 崩溃恢复：data.json 读不出来时，自动回退到 backups/ 里最新的备份
+//   · 滚动备份：启动时 + 每 50 次写入存一份，保留最近 10 份
+//   · 变更日志：记录「哪个集合的哪条记录在第几版变了」，供增量同步使用
 let db = { version: 1, data: null }
+let lastSaveAt = 0
+let saveCount = 0
+
+const BACKUP_KEEP = 10
+const BACKUP_EVERY = 50
+const CHANGE_LOG_MAX = 4000
+
+let changeLog = [] // [{ v, name, id, op }]，op: 'upsert' | 'remove'
+let pendingChanges = []
+let logBaseVersion = 0 // changeLog 覆盖到的最小版本；小于它的请求只能全量
+
+function ensureDir(dir) {
+  try {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+  } catch (e) {
+    console.error('[存储] 创建目录失败', dir, e.message)
+  }
+}
+
+function backupNow(tag) {
+  if (!fs.existsSync(DATA_FILE)) return ''
+  ensureDir(BACKUP_DIR)
+  const d = new Date()
+  const p = (n) => String(n).padStart(2, '0')
+  const name =
+    'data-' +
+    d.getFullYear() +
+    p(d.getMonth() + 1) +
+    p(d.getDate()) +
+    '-' +
+    p(d.getHours()) +
+    p(d.getMinutes()) +
+    p(d.getSeconds()) +
+    (tag ? '-' + tag : '') +
+    '.json'
+  const dst = path.join(BACKUP_DIR, name)
+  try {
+    fs.copyFileSync(DATA_FILE, dst)
+    const list = fs
+      .readdirSync(BACKUP_DIR)
+      .filter((f) => f.indexOf('data-') === 0 && f.slice(-5) === '.json')
+      .sort()
+    while (list.length > BACKUP_KEEP) {
+      const old = list.shift()
+      try {
+        fs.unlinkSync(path.join(BACKUP_DIR, old))
+      } catch (e) {
+        /* 忽略 */
+      }
+    }
+    return dst
+  } catch (e) {
+    console.error('[存储] 备份失败：', e.message)
+    return ''
+  }
+}
+
+function loadFrom(file) {
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (!raw || typeof raw !== 'object' || !raw.data) throw new Error('结构不正确')
+  db = { version: Number(raw.version) || 1, data: raw.data }
+}
 
 function load() {
   if (!fs.existsSync(DATA_FILE)) return
   try {
-    const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))
-    if (raw && typeof raw === 'object' && raw.data) {
-      db = { version: Number(raw.version) || 1, data: raw.data }
-      console.log('[数据] 已载入 data.json，版本', db.version)
-    }
+    loadFrom(DATA_FILE)
+    console.log('[数据] 已载入 data.json，版本', db.version)
   } catch (e) {
-    console.error('[数据] data.json 读取失败，将从空库开始：', e.message)
+    console.error('[数据] data.json 读取失败：', e.message)
+    // 尝试用最新备份恢复
+    let recovered = false
+    try {
+      ensureDir(BACKUP_DIR)
+      const list = fs
+        .readdirSync(BACKUP_DIR)
+        .filter((f) => f.indexOf('data-') === 0 && f.slice(-5) === '.json')
+        .sort()
+        .reverse()
+      for (const f of list) {
+        try {
+          loadFrom(path.join(BACKUP_DIR, f))
+          console.log('[数据] 已从备份恢复：', f, '版本', db.version)
+          recovered = true
+          break
+        } catch (e2) {
+          /* 继续试下一份 */
+        }
+      }
+    } catch (e3) {
+      /* 忽略 */
+    }
+    if (!recovered) console.error('[数据] 没有可用备份，将从空库开始')
   }
 }
 
 function save() {
+  const json = JSON.stringify(db)
   const tmp = DATA_FILE + '.tmp'
-  fs.writeFileSync(tmp, JSON.stringify(db))
-  fs.renameSync(tmp, DATA_FILE)
+  let fd = null
+  try {
+    fd = fs.openSync(tmp, 'w')
+    fs.writeFileSync(fd, json)
+    // fsync：确保 rename 之前数据真的落盘，断电不会留下半截文件
+    try {
+      fs.fsyncSync(fd)
+    } catch (e) {
+      /* 某些文件系统不支持，忽略 */
+    }
+    fs.closeSync(fd)
+    fd = null
+    fs.renameSync(tmp, DATA_FILE)
+    lastSaveAt = Date.now()
+    saveCount += 1
+    if (json.length > 20 * 1024 * 1024) {
+      console.warn('[存储] data.json 已超过 20MB（' + Math.round(json.length / 1048576) + 'MB），建议迁移到数据库')
+    }
+    if (saveCount % BACKUP_EVERY === 0) backupNow('auto')
+  } catch (e) {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd)
+      } catch (e2) {
+        /* 忽略 */
+      }
+    }
+    console.error('[存储] 写入失败：', e.message)
+  }
+}
+
+// 记录「某条记录变了」，等 commit 时统一打上版本号
+function markChange(name, id, op) {
+  if (!name || !id) return
+  pendingChanges.push({ name: name, id: id, op: op || 'upsert' })
+}
+
+// 统一收口：版本号 +1、落盘、变更日志入队
+function commit() {
+  if (!db.data) return 0
+  db.version += 1
+  const v = db.version
+  save()
+  if (pendingChanges.length) {
+    pendingChanges.forEach((c) => changeLog.push({ v: v, name: c.name, id: c.id, op: c.op }))
+    pendingChanges = []
+    // 日志过长时裁掉最老的，并抬高可增量服务的起点
+    while (changeLog.length > CHANGE_LOG_MAX) {
+      const dropped = changeLog.shift()
+      logBaseVersion = dropped.v
+    }
+  }
+  return v
+}
+
+// since 之后的所有变更是否都被 changeLog 完整覆盖
+function logCovers(since) {
+  if (!changeLog.length) return false
+  if (since < logBaseVersion) return false
+  return changeLog[0].v <= since + 1
+}
+
+// 把「某条记录」按当前登录者过滤成能下发的样子；不可见返回 null
+function filterOne(name, rec, me) {
+  if (!rec) return null
+  const isAdmin = me && me.role === 'admin'
+  const uid = me ? me.id : ''
+  switch (name) {
+    case 'users': {
+      if (isAdmin || rec.id === uid) {
+        const c = Object.assign({}, rec)
+        delete c.password
+        return c
+      }
+      const c = {}
+      PUBLIC_USER_FIELDS.forEach((f) => {
+        if (rec[f] !== undefined) c[f] = rec[f]
+      })
+      return c
+    }
+    case 'tasks': {
+      if (isAdmin || rec.publisherId === uid || rec.assigneeId === uid) return rec
+      const c = Object.assign({}, rec)
+      delete c.proof
+      return c
+    }
+    case 'messages':
+      if (isAdmin) return rec
+      return rec.fromId === uid || rec.toId === uid ? rec : null
+    case 'notifications':
+    case 'ledger':
+    case 'favorites':
+    case 'reports':
+    case 'portfolios':
+      if (isAdmin) return rec
+      return rec.userId === uid ? rec : null
+    case 'disputes': {
+      if (isAdmin) return rec
+      if (rec.fromId === uid) return rec
+      const t = (db.data.tasks || []).find((x) => x.id === rec.taskId)
+      return t && (t.publisherId === uid || t.assigneeId === uid) ? rec : null
+    }
+    case 'reviews':
+    case 'friends':
+    case 'categories':
+    case 'announcements':
+      return rec
+    default:
+      return rec
+  }
+}
+
+// 根据变更日志生成增量包
+function buildPatch(since, me) {
+  const latest = new Map() // name|id -> entry
+  changeLog.forEach((c) => {
+    if (c.v <= since) return
+    latest.set(c.name + '|' + c.id, c)
+  })
+  const patch = {}
+  latest.forEach((c) => {
+    if (COLLECTIONS.indexOf(c.name) < 0) return
+    if (!patch[c.name]) patch[c.name] = { upsert: [], remove: [] }
+    if (c.op === 'remove') {
+      patch[c.name].remove.push(c.id)
+      return
+    }
+    const list = (db.data && db.data[c.name]) || []
+    const rec = list.find((x) => x && x.id === c.id)
+    if (!rec) {
+      patch[c.name].remove.push(c.id)
+      return
+    }
+    const out = filterOne(c.name, rec, me)
+    if (out) patch[c.name].upsert.push(out)
+    else patch[c.name].remove.push(c.id)
+  })
+  return patch
 }
 
 // 下发给客户端的版本：剥掉密码
@@ -353,17 +744,20 @@ function applyChanges(changes, me) {
           // （接单时 assigneeId 变成自己，所以「新记录归自己」这条必须放行）
           if (!isAdmin && !ownsRecord(name, list[i], uid) && !ownsRecord(name, item, uid)) return
           let next = item
-          // 客户端拿不到密码：保留服务端已存的密码，别被空值覆盖
-          if (name === 'users' && !item.password) {
+          // 密码只能走 /api/register 与 /api/reset-password，同步接口一律不认。
+          // 否则任何登录用户都能用 /api/sync 直接改掉自己的密码。
+          if (name === 'users') {
             next = Object.assign({}, item)
-            if (list[i].password) next.password = list[i].password
+            next.password = list[i].password
           }
           list[i] = next
+          markChange(name, next.id, 'upsert')
         } else {
           // 新增：必须归自己名下
           if (!isAdmin && !ownsRecord(name, item, uid)) return
-          if (name === 'users' && !item.password) item.password = ''
+          if (name === 'users' && !isHashedPassword(item.password)) item.password = ''
           list.push(item)
+          markChange(name, item.id, 'upsert')
         }
         touched++
       })
@@ -376,6 +770,7 @@ function applyChanges(changes, me) {
         // 删除同样要验归属：别人的东西一律不许删
         if (!isAdmin && !ownsRecord(name, list[i], uid)) return
         list.splice(i, 1)
+        markChange(name, id, 'remove')
         touched++
       })
     }
@@ -406,15 +801,23 @@ function findUser(account) {
 function doLogin(body) {
   const u = findUser(body.account)
   if (!u) return { ok: false, msg: '账号或密码不对' }
-  if (String(u.password || '') !== String(body.password || '')) {
+  const v = verifyPassword(body.password, u.password)
+  if (!v.ok) {
     return { ok: false, msg: '账号或密码不对' }
+  }
+  // 老账号命中明文密码：这次登录顺手升级成哈希，下次就是 scrypt 校验
+  if (v.legacy) {
+    u.password = hashPassword(body.password)
+    markChange('users', u.id, 'upsert')
+    commit()
+    console.log('[安全] 账号 ' + u.id + ' 的密码已升级为 scrypt 哈希')
   }
   if (u.status === 'banned') return { ok: false, msg: '账号已被封禁，请联系管理员' }
   // 所有者手机号：登录时自动恢复管理员身份（数据重置后也能找回）
   if (isOwnerPhone(u.phone) && u.role !== 'admin') {
     u.role = 'admin'
-    db.version += 1
-    save()
+    markChange('users', u.id, 'upsert')
+    commit()
   }
   return { ok: true, msg: '登录成功', user: safeUser(u) }
 }
@@ -428,8 +831,8 @@ function doLoginCode(body) {
   if (u.status === 'banned') return { ok: false, msg: '账号已被封禁，请联系管理员' }
   if (isOwnerPhone(u.phone) && u.role !== 'admin') {
     u.role = 'admin'
-    db.version += 1
-    save()
+    markChange('users', u.id, 'upsert')
+    commit()
   }
   return { ok: true, msg: '登录成功', user: safeUser(u) }
 }
@@ -471,7 +874,7 @@ function doRegister(body) {
     name: un,
     email: '',
     phone: ph,
-    password: pwd,
+    password: hashPassword(pwd),
     avatar: '🙂',
     nickname: String(body.nickname || '').trim() || un,
     bio: '',
@@ -485,8 +888,8 @@ function doRegister(body) {
     joinedAt: Date.now()
   }
   users.push(user)
-  db.version += 1
-  save()
+  markChange('users', user.id, 'upsert')
+  commit()
   return {
     ok: true,
     msg: sid ? '注册成功' : '注册成功，补填学号后才能发单和接单',
@@ -583,6 +986,30 @@ function sendIndex(req, res) {
   res.end(body)
 }
 
+// 上传的图片：文件名是内容哈希，可以放心长缓存
+function serveUpload(res, pathname) {
+  let rel = decodeURIComponent(pathname).replace(/^\/uploads\//, '')
+  const file = path.join(UPLOAD_DIR, path.normalize(rel).replace(/^(\.\.[/\\])+/, ''))
+  if (!file.startsWith(UPLOAD_DIR)) {
+    res.writeHead(403)
+    res.end('forbidden')
+    return
+  }
+  fs.readFile(file, (err, buf) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('404 图片不存在')
+      return
+    }
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+      'Content-Length': buf.length,
+      'Cache-Control': 'public, max-age=31536000, immutable'
+    })
+    res.end(buf)
+  })
+}
+
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname)
   if (rel === '/' || rel === '') rel = '/index.html'
@@ -638,6 +1065,37 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
+  // 健康检查：给运维、压测、答辩演示用，不暴露任何敏感字段
+  if (pathname === '/api/health') {
+    const d = db.data || {}
+    let dataKB = 0
+    try {
+      dataKB = Math.round(fs.statSync(DATA_FILE).size / 1024)
+    } catch (e) {
+      /* 文件还不存在 */
+    }
+    send(res, 200, {
+      ok: true,
+      uptimeSec: Math.round(process.uptime()),
+      version: db.version,
+      users: (d.users || []).length,
+      tasks: (d.tasks || []).length,
+      messages: (d.messages || []).length,
+      dataKB: dataKB,
+      lastSaveAt: lastSaveAt,
+      memMB: Math.round(process.memoryUsage().rss / 1048576)
+    })
+    return
+  }
+
+  // 限流：除探活/健康检查外，每个 IP 每分钟 300 次
+  if (pathname.startsWith('/api/') && pathname !== '/api/ping' && pathname !== '/api/health') {
+    if (!rateOk(clientIp(req))) {
+      send(res, 429, { ok: false, code: 'rate_limited', msg: '请求太频繁，请稍后再试' })
+      return
+    }
+  }
+
   if (pathname.startsWith('/api/')) {
     if (!keyOk(req, parsed)) {
       send(res, 401, { ok: false, code: 'need_key', msg: '需要访问口令' })
@@ -648,7 +1106,19 @@ const server = http.createServer(async (req, res) => {
   // 账号：登录 / 验证码登录 / 注册（密码只在服务端比对）
   if (pathname === '/api/login' && req.method === 'POST') {
     const body = await readBody(req)
+    const lk = loginKey(req, body && body.account)
+    const left = loginLocked(lk)
+    if (left > 0) {
+      send(res, 429, {
+        ok: false,
+        code: 'login_locked',
+        msg: '密码错误次数过多，请 ' + Math.ceil(left / 60000) + ' 分钟后再试'
+      })
+      return
+    }
     const r = doLogin(body || {})
+    if (r.ok) clearLoginFail(lk)
+    else markLoginFail(lk)
     if (r.ok && r.user) r.token = issueToken(r.user.id)
     send(res, 200, r)
     return
@@ -671,6 +1141,63 @@ const server = http.createServer(async (req, res) => {
     const r = doRegister(body || {})
     if (r.ok && r.user) r.token = issueToken(r.user.id)
     send(res, 200, r)
+    return
+  }
+
+  // 图片上传：前端把压缩后的 dataURL 传上来，服务端落盘并返回 URL
+  // 好处：同步包和 localStorage 里只存一个短 URL，不再塞几百 KB 的 base64
+  if (pathname === '/api/upload' && req.method === 'POST') {
+    const me = whoami(req)
+    if (!me) {
+      send(res, 401, { ok: false, code: 'need_login', msg: '请先登录' })
+      return
+    }
+    const body = await readBody(req)
+    const dataUrl = String((body && body.dataUrl) || '')
+    const m = /^data:([\w/+.-]+);base64,([\s\S]+)$/.exec(dataUrl)
+    if (!m) {
+      send(res, 200, { ok: false, msg: '图片格式不正确，需要 dataURL' })
+      return
+    }
+    const mime = m[1].toLowerCase()
+    const ext = UPLOAD_MIME[mime]
+    if (!ext) {
+      send(res, 200, { ok: false, msg: '只支持 jpg / png / webp / gif' })
+      return
+    }
+    let buf = null
+    try {
+      buf = Buffer.from(m[2], 'base64')
+    } catch (e) {
+      buf = null
+    }
+    if (!buf || !buf.length) {
+      send(res, 200, { ok: false, msg: '图片内容为空' })
+      return
+    }
+    if (buf.length > MAX_UPLOAD_BYTES) {
+      send(res, 200, { ok: false, msg: '图片超过 3MB，请压缩后再传' })
+      return
+    }
+    if (!looksLikeImage(buf, mime)) {
+      send(res, 200, { ok: false, msg: '文件内容不是有效图片' })
+      return
+    }
+    // 内容哈希命名：同一张图重复上传不会产生多份文件
+    const hash = crypto.createHash('sha1').update(buf).digest('hex')
+    const d = new Date()
+    const sub = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0')
+    const dir = path.join(UPLOAD_DIR, sub)
+    ensureDir(dir)
+    const file = path.join(dir, hash + '.' + ext)
+    try {
+      if (!fs.existsSync(file)) fs.writeFileSync(file, buf)
+    } catch (e) {
+      console.error('[上传] 写入失败：', e.message)
+      send(res, 500, { ok: false, msg: '服务器保存图片失败' })
+      return
+    }
+    send(res, 200, { ok: true, url: '/uploads/' + sub + '/' + hash + '.' + ext, size: buf.length })
     return
   }
 
@@ -701,9 +1228,9 @@ const server = http.createServer(async (req, res) => {
       send(res, 200, { ok: false, msg: '这个手机号还没有注册' })
       return
     }
-    u.password = np
-    db.version += 1
-    save()
+    u.password = hashPassword(np)
+    markChange('users', u.id, 'upsert')
+    commit()
     send(res, 200, { ok: true, msg: '密码已修改，请用新密码登录' })
     return
   }
@@ -837,7 +1364,7 @@ const server = http.createServer(async (req, res) => {
       msg = '已取消管理员'
       note = '你的管理员身份已被取消'
     } else if (action === 'resetPassword') {
-      u.password = '123456'
+      u.password = hashPassword('123456')
       msg = '密码已重置为 123456'
       note = '管理员已将你的密码重置为 123456，请尽快修改'
     } else if (action === 'setCredit') {
@@ -869,13 +1396,14 @@ const server = http.createServer(async (req, res) => {
         createdAt: Date.now()
       })
     }
-    db.version += 1
-    save()
+    markChange('users', u.id, 'upsert')
+    commit()
     send(res, 200, { ok: true, msg, user: safeUser(u) })
     return
   }
 
-  // 拉取全量：必须登录，只给这个人该看的那部分
+  // 拉取数据：必须登录，只给这个人该看的那部分
+  // 带 since=版本号 时优先返回增量包（patch），日志覆盖不到才回退全量
   if (pathname === '/api/state' && req.method === 'GET') {
     if (!db.data) {
       send(res, 200, { version: db.version, data: null })
@@ -889,6 +1417,12 @@ const server = http.createServer(async (req, res) => {
     const since = Number(parsed.searchParams.get('since') || 0)
     if (since && since === db.version) {
       send(res, 200, { version: db.version, unchanged: true })
+      return
+    }
+    if (since && logCovers(since)) {
+      const patch = buildPatch(since, me)
+      // 增量包为空也要回，客户端据此推进版本号，避免反复全量拉取
+      send(res, 200, { version: db.version, patch: patch, incremental: true })
       return
     }
     send(res, 200, { version: db.version, data: filterFor(me) })
@@ -908,6 +1442,15 @@ const server = http.createServer(async (req, res) => {
     }
     db.data = body.data
     db.version = 1
+    changeLog = []
+    pendingChanges = []
+    logBaseVersion = 0
+    // 初始数据（种子账号）里的密码也要立刻哈希，别让明文躺在磁盘上
+    if (Array.isArray(db.data.users)) {
+      db.data.users.forEach((u) => {
+        if (u && u.password && !isHashedPassword(u.password)) u.password = hashPassword(u.password)
+      })
+    }
     save()
     console.log('[初始化] 已接收初始数据，用户', (db.data.users || []).length, '个')
     send(res, 200, { ok: true, version: db.version })
@@ -935,11 +1478,16 @@ const server = http.createServer(async (req, res) => {
       send(res, 400, { ok: false, msg: '一次删除太多，已拒绝。如果确实要清理，请联系管理员' })
       return
     }
+    // 乐观锁（软冲突）：客户端带上自己基于的版本号，服务端发现已经落后就照常写入，
+    // 但回一个 conflict，让客户端立刻拉增量包把别人的改动合进来。
+    const base = Number(body.baseVersion || 0)
+    const conflict = !!base && base < db.version
     if (touched > 0) {
-      db.version += 1
-      save()
+      commit()
+    } else {
+      pendingChanges = []
     }
-    send(res, 200, { ok: true, version: db.version, touched })
+    send(res, 200, { ok: true, version: db.version, touched: touched, conflict: conflict })
     return
   }
 
@@ -948,11 +1496,20 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
+  if (pathname.indexOf('/uploads/') === 0) {
+    serveUpload(res, pathname)
+    return
+  }
+
   serveStatic(req, res, pathname)
 })
 
 loadKey()
 load()
+ensureDir(UPLOAD_DIR)
+ensureDir(BACKUP_DIR)
+upgradeLegacyPasswords()
+backupNow('startup')
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('')
@@ -968,6 +1525,12 @@ server.listen(PORT, '0.0.0.0', () => {
   }
   console.log('  数据文件：  ' + DATA_FILE)
   console.log('  口令文件：  ' + KEY_FILE)
+  console.log('  图片目录：  ' + UPLOAD_DIR)
+  console.log('  备份目录：  ' + BACKUP_DIR + '（保留最近 ' + BACKUP_KEEP + ' 份）')
+  console.log('  安全策略：  密码 scrypt 哈希 · 登录失败 ' + LOGIN_MAX_FAIL + ' 次锁 ' + LOGIN_LOCK_MS / 60000 + ' 分钟 · 限流 ' + RATE_MAX + ' 次/分钟/IP')
   console.log('  当前版本：  ' + db.version + (db.data ? '（已有数据）' : '（空库，等待首次初始化）'))
+  if (String(process.env.CC_SESSION_SECRET || '') === '') {
+    console.log('  提示：生产环境请设置 CC_SESSION_SECRET，否则 token 签名密钥用默认值')
+  }
   console.log('')
 })
