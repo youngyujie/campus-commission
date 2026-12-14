@@ -10,8 +10,9 @@
     "build:mp-weixin": "uni build -p mp-weixin",
     "build:single": "node scripts/build-single.js",
     "test": "node --test tests/api.spec.js",
-    "check": "node --check server/server.js && node --check server/db.js && node --check server/ai.js && node --check server/migrate-json-to-sqlite.js && node --check tests/api.spec.js",
-    "migrate:sqlite": "node server/migrate-json-to-sqlite.js"
+    "check": "node --check server/server.js && node --check server/db.js && node --check server/ai.js && node --check server/upload-cleaner.js && node --check server/clean-uploads.js && node --check server/migrate-json-to-sqlite.js && node --check tests/api.spec.js",
+    "migrate:sqlite": "node server/migrate-json-to-sqlite.js",
+    "clean:uploads": "node server/clean-uploads.js"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030320261023001",

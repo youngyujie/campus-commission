@@ -13,6 +13,7 @@ const crypto = require('crypto')
 const zlib = require('zlib')
 const { SqlStore } = require('./db.js')
 const AI = require('./ai.js')
+const UploadCleaner = require('./upload-cleaner.js')
 
 const PORT = Number(process.env.PORT) || 3000
 const ROOT = __dirname
@@ -213,6 +214,14 @@ function upgradeLegacyPasswords() {
 const RATE_WINDOW_MS = 60 * 1000
 const RATE_MAX = Number(process.env.CC_RATE_MAX) || 300 // 每 IP 每分钟
 const LOGIN_MAX_FAIL = 5
+
+// 图片清理：默认 24 小时宽限期；CC_UPLOAD_CLEAN_INTERVAL_MS=0 可关闭自动清理
+const UPLOAD_GRACE_MS = Number(process.env.CC_UPLOAD_GRACE_HOURS) >= 0
+  ? Number(process.env.CC_UPLOAD_GRACE_HOURS) * 3600000
+  : UploadCleaner.DEFAULT_GRACE_MS
+const UPLOAD_CLEAN_INTERVAL_MS = Number(process.env.CC_UPLOAD_CLEAN_INTERVAL_MS) >= 0
+  ? Number(process.env.CC_UPLOAD_CLEAN_INTERVAL_MS)
+  : 6 * 3600000
 const LOGIN_LOCK_MS = 10 * 60 * 1000
 
 const rateBuckets = new Map() // ip -> { count, resetAt }
@@ -1234,6 +1243,7 @@ const server = http.createServer(async (req, res) => {
       memMB: Math.round(process.memoryUsage().rss / 1048576),
       sseClients: sseClients.size,
       storage: sqlStore ? 'sqlite+json-mirror' : 'json-only',
+      uploads: UploadCleaner.stats(UPLOAD_DIR),
       ai: AI.aiStatus(process.env)
     })
     return
@@ -1604,6 +1614,30 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
+  // 管理员手动清理无用图片：dryRun=true 只预览不删。
+  // 只删文件、不改业务数据，所以不写 commit()、不产生同步事件。
+  if (pathname === '/api/admin/clean-uploads' && req.method === 'POST') {
+    const me = whoami(req)
+    if (!me) {
+      send(res, 401, { ok: false, code: 'need_login', msg: '请先登录' })
+      return
+    }
+    if (me.role !== 'admin') {
+      send(res, 403, { ok: false, msg: '仅管理员可操作' })
+      return
+    }
+    const body = (await readBody(req)) || {}
+    const graceMs = body.graceHours !== undefined && Number(body.graceHours) >= 0
+      ? Number(body.graceHours) * 3600000 : UPLOAD_GRACE_MS
+    const r = UploadCleaner.clean(UPLOAD_DIR, db.data, {
+      dryRun: !!body.dryRun,
+      graceMs: graceMs,
+    })
+    console.log('[清理] 管理员触发' + (r.dryRun ? '（预览）' : '') + '：', JSON.stringify(r))
+    send(res, 200, Object.assign({ ok: true, msg: r.dryRun ? '预览完成' : '清理完成' }, r))
+    return
+  }
+
   // ---------------- AI 接口（密钥只在服务端；模型不可用时规则兜底） ----------------
   // 三个接口都不写业务数据，不需要 commit()，也不会新增同步集合（避免动「改四处」）
   if (pathname.indexOf('/api/ai/') === 0 && req.method === 'POST') {
@@ -1763,6 +1797,9 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('  备份目录：  ' + BACKUP_DIR + '（保留最近 ' + BACKUP_KEEP + ' 份）')
   console.log('  安全策略：  密码 scrypt 哈希 · 登录失败 ' + LOGIN_MAX_FAIL + ' 次锁 ' + LOGIN_LOCK_MS / 60000 + ' 分钟 · 限流 ' + RATE_MAX + ' 次/分钟/IP')
   console.log('  实时推送：  SSE /api/stream 已启用（轮询仍保留作降级）')
+  console.log('  图片清理：  ' + (UPLOAD_CLEAN_INTERVAL_MS
+    ? '每 ' + Math.round(UPLOAD_CLEAN_INTERVAL_MS / 60000) + ' 分钟扫描，宽限期 ' + Math.round(UPLOAD_GRACE_MS / 3600000) + ' 小时'
+    : '已关闭（可手动调用 /api/admin/clean-uploads）'))
   console.log(
     '  AI 接口：  ' +
       (process.env.AI_API_KEY ? '已配置模型 ' + (process.env.AI_MODEL || 'gpt-4o-mini') : '未配置模型，使用规则兜底（演示不中断）')
@@ -1773,3 +1810,20 @@ server.listen(PORT, '0.0.0.0', () => {
   }
   console.log('')
 })
+
+// 定时清理无用图片：首次延迟 1 分钟，避免启动时与新上传竞争。
+// 清理异常绝不能影响服务，整段吞掉只记日志。
+if (UPLOAD_CLEAN_INTERVAL_MS > 0) {
+  setTimeout(() => {
+    const run = () => {
+      try {
+        const r = UploadCleaner.clean(UPLOAD_DIR, db.data, { graceMs: UPLOAD_GRACE_MS })
+        if (r.deleted) console.log('[清理] 自动清理删除', r.deleted, '张，释放', r.freedBytes, '字节')
+      } catch (e) {
+        console.error('[清理] 自动清理失败：', e.message)
+      }
+    }
+    run()
+    setInterval(run, UPLOAD_CLEAN_INTERVAL_MS).unref()
+  }, 60000).unref()
+}

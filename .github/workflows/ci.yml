@@ -22,6 +22,8 @@ jobs:
           node --check server/server.js
           node --check server/db.js
           node --check server/ai.js
+          node --check server/upload-cleaner.js
+          node --check server/clean-uploads.js
           node --check server/migrate-json-to-sqlite.js
           node --check tests/api.spec.js
           cp src/utils/sync.js /tmp/cc-sync.mjs && node --check /tmp/cc-sync.mjs
