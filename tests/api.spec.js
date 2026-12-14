@@ -370,3 +370,52 @@ test('字段级并发合并：两个客户端基于同一 rev 改不同字段，
     throw e
   }
 })
+
+test('图片清理：只删无引用且过宽限期的图片，引用中/新上传/非白名单文件保留', async () => {
+  const Cleaner = require(path.join(ROOT, 'server', 'upload-cleaner.js'))
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-upload-clean-'))
+  const h = (c) => c.repeat(40)
+  const H1 = h('a'), H2 = h('b'), H3 = h('c'), H4 = h('d')
+  const mon = '202612'
+  try {
+    // 四张图：引用中、无引用过期、无引用新上传、非白名单
+    const files = [
+      [mon + '/' + H1 + '.jpg', 'in-use'],
+      [mon + '/' + H2 + '.jpg', 'old-unused'],
+      [mon + '/' + H3 + '.png', 'fresh-unused'],
+      [mon + '/notes.txt', 'not-an-image'],
+    ]
+    const now = Date.now()
+    files.forEach(([rel, content], i) => {
+      const abs = path.join(tmp, rel)
+      fs.mkdirSync(path.dirname(abs), { recursive: true })
+      fs.writeFileSync(abs, content)
+      const ts = i === 2 ? now : now - 48 * 3600000 // 新上传的不够宽限期
+      fs.utimesSync(abs, ts / 1000, ts / 1000)
+    })
+
+    // 引用散在不同集合的不同字段（含数组、嵌套），验证递归扫描覆盖全
+    const data = {
+      users: [{ avatar: '/uploads/' + mon + '/' + H1 + '.jpg', avatarHistory: [] }],
+      messages: [{ image: '昨天发的 /uploads/' + mon + '/' + H1 + '.jpg 还在吗' }],
+    }
+
+    // 先预览
+    const preview = Cleaner.clean(tmp, data, { dryRun: true, graceMs: 24 * 3600000, now })
+    assert.equal(preview.dryRun, true)
+    assert.equal(preview.deleted, 1, '预览只标记 1 张可删')
+    assert.ok(fs.existsSync(path.join(tmp, mon, H2 + '.jpg')), '预览不能真删文件')
+
+    // 实际清理
+    const r = Cleaner.clean(tmp, data, { graceMs: 24 * 3600000, now })
+    assert.equal(r.referenced, 1, '应识别出 1 个引用')
+    assert.equal(r.deleted, 1, '只删 1 张无引用且过期的图')
+    assert.ok(!fs.existsSync(path.join(tmp, mon, H2 + '.jpg')), '过期无引用图被删')
+    assert.ok(fs.existsSync(path.join(tmp, mon, H1 + '.jpg')), '被引用的图保留')
+    assert.ok(fs.existsSync(path.join(tmp, mon, H3 + '.png')), '宽限期内新图保留')
+    assert.ok(fs.existsSync(path.join(tmp, mon, 'notes.txt')), '非白名单文件保留')
+    assert.equal(r.errors.length, 0)
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})
