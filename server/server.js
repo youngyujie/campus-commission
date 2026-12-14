@@ -12,6 +12,7 @@ const path = require('path')
 const crypto = require('crypto')
 const zlib = require('zlib')
 const { SqlStore } = require('./db.js')
+const AI = require('./ai.js')
 
 const PORT = Number(process.env.PORT) || 3000
 const ROOT = __dirname
@@ -1233,6 +1234,7 @@ const server = http.createServer(async (req, res) => {
       memMB: Math.round(process.memoryUsage().rss / 1048576),
       sseClients: sseClients.size,
       storage: sqlStore ? 'sqlite+json-mirror' : 'json-only',
+      ai: AI.aiStatus(process.env)
     })
     return
   }
@@ -1602,6 +1604,38 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
+  // ---------------- AI 接口（密钥只在服务端；模型不可用时规则兜底） ----------------
+  // 三个接口都不写业务数据，不需要 commit()，也不会新增同步集合（避免动「改四处」）
+  if (pathname.indexOf('/api/ai/') === 0 && req.method === 'POST') {
+    const me = whoami(req)
+    if (!me) {
+      send(res, 401, { ok: false, code: 'need_login', msg: '请先登录' })
+      return
+    }
+    const body = (await readBody(req)) || {}
+    const text = String(body.text || body.title || '')
+
+    if (pathname === '/api/ai/parse-task') {
+      const parsed = await AI.parseTask(text, process.env)
+      send(res, 200, {
+        ok: true,
+        msg: '解析完成（' + (parsed._source === 'ai' ? 'AI' : '规则兜底') + '）',
+        fields: parsed
+      })
+      return
+    }
+    if (pathname === '/api/ai/price-hint') {
+      const hint = AI.priceHint((db.data && db.data.tasks) || [], String(body.category || ''))
+      send(res, 200, hint)
+      return
+    }
+    if (pathname === '/api/ai/moderate') {
+      const result = await AI.moderate(text, process.env)
+      send(res, 200, Object.assign({ ok: true, msg: result.banned ? '命中违规内容' : '未发现违规内容' }, result))
+      return
+    }
+  }
+
   // 拉取数据：必须登录，只给这个人该看的那部分
   // 带 since=版本号 时优先返回增量包（patch），日志覆盖不到才回退全量
   if (pathname === '/api/state' && req.method === 'GET') {
@@ -1729,6 +1763,10 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('  备份目录：  ' + BACKUP_DIR + '（保留最近 ' + BACKUP_KEEP + ' 份）')
   console.log('  安全策略：  密码 scrypt 哈希 · 登录失败 ' + LOGIN_MAX_FAIL + ' 次锁 ' + LOGIN_LOCK_MS / 60000 + ' 分钟 · 限流 ' + RATE_MAX + ' 次/分钟/IP')
   console.log('  实时推送：  SSE /api/stream 已启用（轮询仍保留作降级）')
+  console.log(
+    '  AI 接口：  ' +
+      (process.env.AI_API_KEY ? '已配置模型 ' + (process.env.AI_MODEL || 'gpt-4o-mini') : '未配置模型，使用规则兜底（演示不中断）')
+  )
   console.log('  当前版本：  ' + db.version + (db.data ? '（已有数据）' : '（空库，等待首次初始化）'))
   if (String(process.env.CC_SESSION_SECRET || '') === '') {
     console.log('  提示：生产环境请设置 CC_SESSION_SECRET，否则 token 签名密钥用默认值')
