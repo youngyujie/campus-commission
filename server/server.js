@@ -62,6 +62,11 @@ const COLLECTIONS = [
   'categories'
 ]
 
+// SSE 在线连接：{ res, uid, ts, timer, dead }。
+// 只在内存里，进程重启后客户端靠 EventSource 自动重连 + 首次 open 补拉恢复。
+const sseClients = new Set()
+const SSE_MAX_CLIENTS = 200
+
 // ---------------- 访问口令 ----------------
 let ACCESS_KEY = ''
 
@@ -624,7 +629,69 @@ function commit() {
       logBaseVersion = dropped.v
     }
   }
+  // 写操作统一收口在这里广播：广播失败绝不能影响落盘，所以整段吞异常
+  broadcastCommit(v)
   return v
+}
+
+// ---------------- SSE 实时推送 ----------------
+// 每条连接按「登录者」裁剪：直接复用 buildPatch 的 filterOne 结果，
+// 保证密码、他人私聊/通知/凭证绝不因为推送而泄露。
+function sseWrite(client, event, payload) {
+  if (client.dead) return false
+  try {
+    client.res.write('event: ' + event + '\n')
+    client.res.write('data: ' + JSON.stringify(payload) + '\n\n')
+    return true
+  } catch (e) {
+    client.dead = true
+    return false
+  }
+}
+
+function broadcastCommit(version) {
+  if (!sseClients.size || !db.data) return
+  const dead = []
+  sseClients.forEach((client) => {
+    // 每次广播都重新解析一次用户：封禁 / 改角色后立刻不再收到推送
+    const me = resolveSessionUser(client.uid)
+    if (!me) {
+      dead.push(client)
+      return
+    }
+    try {
+      const patch = buildPatch(version - 1, me)
+      if (!Object.keys(patch).length) return
+      // 一次 commit 只发一个事件，事件类型按优先级取名（便于聊天页只订阅 message）。
+      // patch 仍带全部集合——客户端据此一次落地所有变化，版本只推进一格。
+      let type = 'change'
+      if (patch.messages) type = 'message'
+      else if (patch.tasks) type = 'task'
+      else if (patch.notifications) type = 'notification'
+      sseWrite(client, type, { version: version, patch: patch })
+    } catch (e) {
+      console.error('[推送] 广播失败：', e.message)
+    }
+  })
+  dead.forEach((c) => {
+    try {
+      c.res.end()
+    } catch (e) {
+      /* 忽略 */
+    }
+    sseClients.delete(c)
+  })
+}
+
+function closeSse(client) {
+  client.dead = true
+  if (client.timer) clearInterval(client.timer)
+  sseClients.delete(client)
+  try {
+    client.res.end()
+  } catch (e) {
+    /* 忽略 */
+  }
 }
 
 // since 之后的所有变更是否都被 changeLog 完整覆盖
@@ -1138,13 +1205,65 @@ const server = http.createServer(async (req, res) => {
       dataKB: dataKB,
       lastSaveAt: lastSaveAt,
       memMB: Math.round(process.memoryUsage().rss / 1048576),
+      sseClients: sseClients.size,
       storage: sqlStore ? 'sqlite+json-mirror' : 'json-only',
     })
     return
   }
 
-  // 限流：除探活/健康检查外，每个 IP 每分钟 300 次
-  if (pathname.startsWith('/api/') && pathname !== '/api/ping' && pathname !== '/api/health') {
+  // SSE 长连接：EventSource 不能自定义请求头，所以口令与 token 都从 query 读。
+  // 鉴权强度与普通接口一致（口令 + 7 天 HMAC 会话），只是换了传递位置。
+  // 长连接不占「每分钟 300 次」的请求预算，但限制同时在线连接数。
+  if (pathname === '/api/stream' && req.method === 'GET') {
+    // 路由在全局口令校验之前，这里必须自己校验一次（key 走 query，EventSource 带不了头）
+    if (!keyOk(req, parsed)) {
+      send(res, 401, { ok: false, code: 'need_key', msg: '需要访问口令' })
+      return
+    }
+    const me = whoami({ headers: { 'x-cc-token': parsed.searchParams.get('token') || '' } })
+    if (!me) {
+      send(res, 401, { ok: false, code: 'need_login', msg: '请先登录' })
+      return
+    }
+    if (sseClients.size >= SSE_MAX_CLIENTS) {
+      send(res, 429, { ok: false, code: 'too_many_connections', msg: '在线连接过多，请稍后重试' })
+      return
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Content-Type, x-cc-key, x-cc-token',
+      'Access-Control-Allow-Methods': 'GET,OPTIONS'
+    })
+    // 断线后 1.5 秒重连；首次 open 客户端会自己补拉一次增量
+    res.write('retry: 1500\n\n')
+    const client = { res: res, uid: me.id, ts: Date.now(), timer: null, dead: false }
+    client.timer = setInterval(() => {
+      try {
+        res.write(': ping\n\n')
+      } catch (e) {
+        closeSse(client)
+      }
+    }, 20000)
+    sseClients.add(client)
+    sseWrite(client, 'hello', { version: db.version, userId: me.id })
+    console.log('[推送] 新连接，用户', me.id, '，当前在线', sseClients.size)
+    const cleanup = () => closeSse(client)
+    req.on('close', cleanup)
+    res.on('close', cleanup)
+    return
+  }
+
+  // 限流：除探活/健康检查/SSE 长连接外，每个 IP 每分钟 300 次
+  if (
+    pathname.startsWith('/api/') &&
+    pathname !== '/api/ping' &&
+    pathname !== '/api/health' &&
+    pathname !== '/api/stream'
+  ) {
     if (!rateOk(clientIp(req))) {
       send(res, 429, { ok: false, code: 'rate_limited', msg: '请求太频繁，请稍后再试' })
       return
@@ -1583,6 +1702,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('  图片目录：  ' + UPLOAD_DIR)
   console.log('  备份目录：  ' + BACKUP_DIR + '（保留最近 ' + BACKUP_KEEP + ' 份）')
   console.log('  安全策略：  密码 scrypt 哈希 · 登录失败 ' + LOGIN_MAX_FAIL + ' 次锁 ' + LOGIN_LOCK_MS / 60000 + ' 分钟 · 限流 ' + RATE_MAX + ' 次/分钟/IP')
+  console.log('  实时推送：  SSE /api/stream 已启用（轮询仍保留作降级）')
   console.log('  当前版本：  ' + db.version + (db.data ? '（已有数据）' : '（空库，等待首次初始化）'))
   if (String(process.env.CC_SESSION_SECRET || '') === '') {
     console.log('  提示：生产环境请设置 CC_SESSION_SECRET，否则 token 签名密钥用默认值')

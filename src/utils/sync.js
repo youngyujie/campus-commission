@@ -6,6 +6,7 @@ import {
   setBase,
   setKey,
   getKey,
+  getBase,
   setRemote,
   setToken,
   loadToken,
@@ -25,6 +26,10 @@ let pushTimer = null
 let polling = null
 let needKey = false
 let needLogin = false
+// SSE：只做「有变更了」的实时提醒，真正落地仍走 pullSince/applyPatch，
+// 这样断线、版本断层、本地未推送改动等边界情况和轮询完全一致。
+let stream = null
+let streamReady = false
 
 function resolveBase() {
   try {
@@ -206,6 +211,87 @@ async function pullSince(since) {
   return true
 }
 
+// ---------------- SSE 实时提醒 ----------------
+// EventSource 不能带自定义请求头，口令与 token 走 query（与 ?key= 分享链接一致）。
+function streamUrl() {
+  const base = getBase()
+  if (!base) return ''
+  const q = new URLSearchParams()
+  const k = getKey()
+  const t = getToken()
+  if (k) q.set('key', k)
+  if (t) q.set('token', t)
+  // 托管平台分享码透传
+  try {
+    const cur = new URLSearchParams(location.search || '')
+    const sc = cur.get('sharecode')
+    if (sc) q.set('sharecode', sc)
+  } catch (e) {
+    /* 忽略 */
+  }
+  return base + '/api/stream?' + q.toString()
+}
+
+function onStreamEvent(e) {
+  let data = null
+  try {
+    data = JSON.parse(e.data)
+  } catch (err) {
+    return
+  }
+  if (!data || typeof data.version !== 'number') return
+  // 自己刚才写入的版本（推送是 commit 后发的，本地可能已经推完并更新过 version）
+  if (data.version <= version) return
+  // 直接走 pullSince：它已经处理了 hasPending / patch / 全量回退 / emitSync 的所有边界
+  pullSince(version)
+}
+
+function stopStream() {
+  if (stream) {
+    try {
+      stream.close()
+    } catch (e) {
+      /* 忽略 */
+    }
+    stream = null
+  }
+  streamReady = false
+}
+
+function startStream() {
+  // 小程序 / 老浏览器没有 EventSource：轮询照常工作
+  if (!enabled || typeof EventSource === 'undefined') return
+  if (stream || !getToken()) return
+  const url = streamUrl()
+  if (!url) return
+  try {
+    stream = new EventSource(url)
+  } catch (e) {
+    stream = null
+    return
+  }
+  stream.onopen = () => {
+    streamReady = true
+    // 重连后补拉一次，把断线期间漏掉的变化合进来
+    pullSince(version)
+    console.log('[SSE] 已连接')
+  }
+  stream.onerror = () => {
+    streamReady = false
+    // 登录态已清（登出 / 会话失效）：别再拿旧 token 无限重连
+    if (!getToken()) {
+      stopStream()
+      return
+    }
+    // 其余情况靠 EventSource 自带的 retry:1500 自动重连；这里不手动 close，
+    // 否则会陷入「关了又开、开了又关」。彻底连不上时轮询仍在，不影响功能。
+  }
+  // hello 只用于握手，补拉由 onopen 统一做，避免重复请求
+  ;['message', 'task', 'notification', 'change'].forEach((type) => {
+    if (stream) stream.addEventListener(type, onStreamEvent)
+  })
+}
+
 let pollTick = 0
 
 function startPolling() {
@@ -231,6 +317,7 @@ export async function pullState() {
   if (res.__needLogin) {
     // 会话已失效：连本地登录态一起清掉，否则页面以为自己还登录着，
     // 所有接口却一直返回「请先登录」，卡在半登录状态。
+    stopStream()
     logout()
     return false
   }
@@ -250,8 +337,9 @@ export async function pullState() {
     lastSent = sharedSnapshot()
   }
   startPolling()
+  startStream()
   emitSync()
-  console.log('[同步] 已拉取个人数据，版本', version)
+  console.log('[同步] 已拉取个人数据，版本', version, stream ? '· SSE 已订阅' : '· 仅轮询')
   return true
 }
 
@@ -299,6 +387,7 @@ export async function bootstrap() {
   // 还没登录：不拉数据，等登录
   if (!getToken()) {
     needLogin = true
+    stopStream()
     return 'needlogin'
   }
 
@@ -323,11 +412,12 @@ export async function reconnect(k) {
   saveKey(k)
   clearInterval(polling)
   polling = null
+  stopStream()
   return bootstrap()
 }
 
 export function syncStatus() {
-  return { enabled, version, needKey, needLogin }
+  return { enabled, version, needKey, needLogin, sse: !!streamReady }
 }
 
 // 调试出口：排查「轮询没发」时看看到底哪里还有未推送的差异
@@ -336,6 +426,7 @@ if (typeof window !== 'undefined') {
     status: () => ({
       enabled,
       version,
+      sse: !!streamReady,
       pendingKeys: lastSent ? Object.keys(diffChanges(lastSent, sharedSnapshot())) : ['no-lastSent']
     }),
     localCounts: () => {
