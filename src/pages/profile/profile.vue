@@ -148,7 +148,7 @@ import AvatarViewer from '../../components/AvatarViewer.vue'
 import TaskCard from '../../components/TaskCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import { creditLevel, tint } from '../../utils/constants.js'
-import { pickImage as pickImageFile, pickFiles, compressImage, toAvatarDataUrl } from '../../utils/file.js'
+import { pickImage as pickImageFile, pickFiles, compressImage, toAvatarDataUrl, persistImage } from '../../utils/file.js'
 import {
   getUser,
   currentUser,
@@ -272,14 +272,17 @@ export default {
       this.showCrop = false
       this.cropSrc = ''
     },
-    onCropConfirm(dataUrl) {
+    async onCropConfirm(dataUrl) {
       this.showCrop = false
       this.cropSrc = ''
       if (!dataUrl) {
         uni.showToast({ title: '裁剪失败，换一张试试', icon: 'none' })
         return
       }
-      const r = setAvatarImage(dataUrl)
+      uni.showLoading({ title: '保存中' })
+      const src = await persistImage(dataUrl)
+      uni.hideLoading()
+      const r = setAvatarImage(src)
       uni.showToast({ title: r.msg, icon: 'none' })
       if (r.ok) this.friendTick++
     },

@@ -95,7 +95,7 @@ import {
   requestFriend,
   respondFriend
 } from '../../utils/store.js'
-import { pickImage as pickImageFile, toDataUrl, MAX_IMAGE_DATA_LEN } from '../../utils/file.js'
+import { pickImage as pickImageFile, compressImage, persistImage, MAX_IMAGE_DATA_LEN } from '../../utils/file.js'
 
 export default {
   components: { Avatar },
@@ -212,13 +212,21 @@ export default {
       const f = await pickImageFile()
       if (!f) return
       uni.showLoading({ title: '处理中' })
-      const data = await toDataUrl(f.path)
+      // 先压到 1200px 再传：手机原图直接转 base64 会有几 MB
+      const raw = await compressImage(f.path, { max: 1200, quality: 0.88 })
+      if (!raw) {
+        uni.hideLoading()
+        uni.showToast({ title: '读取图片失败', icon: 'none' })
+        return
+      }
+      // 能连后端就上传成短 URL；纯本地模式仍退回 dataURL
+      const data = await persistImage(raw)
       uni.hideLoading()
       if (!data) {
         uni.showToast({ title: '读取图片失败', icon: 'none' })
         return
       }
-      if (data.length > MAX_IMAGE_DATA_LEN) {
+      if (data.indexOf('data:') === 0 && data.length > MAX_IMAGE_DATA_LEN) {
         uni.showToast({ title: '图片太大，换一张小一点的', icon: 'none' })
         return
       }

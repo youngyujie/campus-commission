@@ -261,6 +261,40 @@ export function applyShared(data) {
   dataTick.value++
 }
 
+// 应用服务端下发的增量包：只改变化的那几条，不整包替换
+// 好处：① 轮询流量从「全量」降到「几条」；② 不会把本地正在编辑的内容冲掉
+export function applyPatch(patch) {
+  if (!patch) return
+  suppressPush = true
+  try {
+    SHARED_KEYS.forEach((k) => {
+      const p = patch[k]
+      if (!p) return
+      if (!Array.isArray(state[k])) state[k] = []
+      if (Array.isArray(p.remove) && p.remove.length) {
+        const drop = {}
+        p.remove.forEach((id) => {
+          drop[id] = true
+        })
+        state[k] = state[k].filter((x) => x && !drop[x.id])
+      }
+      if (Array.isArray(p.upsert) && p.upsert.length) {
+        p.upsert.forEach((item) => {
+          if (!item || !item.id) return
+          const i = state[k].findIndex((x) => x && x.id === item.id)
+          if (i >= 0) state[k][i] = item
+          else state[k].push(item)
+        })
+      }
+    })
+    migrateUsers()
+    persist()
+  } finally {
+    suppressPush = false
+  }
+  dataTick.value++
+}
+
 export function resetAll() {
   const keepUsers = state ? JSON.parse(JSON.stringify(state.users)) : []
   const session = state ? state.sessionUserId : ''

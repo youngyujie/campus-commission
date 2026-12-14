@@ -1,7 +1,7 @@
 // 与后端同步
 // 连不上 /api/ping → 纯本地模式；连得上 → 共享模式
 // 共享模式下必须登录：服务端只下发「这个人该看的」那部分数据
-import { SHARED_KEYS, sharedSnapshot, applyShared, setPersistHook, setRemoteLoginHook, logout } from './store.js'
+import { SHARED_KEYS, sharedSnapshot, applyShared, applyPatch, setPersistHook, setRemoteLoginHook, logout } from './store.js'
 import {
   setBase,
   setKey,
@@ -124,10 +124,15 @@ async function pushNow() {
   const now = sharedSnapshot()
   const changes = diffChanges(lastSent, now)
   if (!Object.keys(changes).length) return
-  const res = await call('/api/sync', { changes })
+  const base = version
+  // 带上「我这一版基于哪个版本」：服务端据此判断是否已经被别人抢先改过
+  const res = await call('/api/sync', { changes, baseVersion: base })
   if (res && res.ok) {
     version = res.version
     lastSent = now
+    // 软冲突：别人在我推之前也写了。立刻按「我原来的基线」拉一次增量，
+    // 把别人的改动合进来（服务端已经接受我的写入，不会丢数据）
+    if (res.conflict) pullSince(base)
   } else if (res && res.__conflict) {
     await initServer(now)
   }
@@ -163,26 +168,59 @@ function snapshotKey(s) {
   return counts + '#' + tasks + '#' + users + '#' + (s.seq || 0)
 }
 
-function startPolling() {
-  if (polling) return
-  polling = setInterval(async () => {
-    // 本地还有没推上去的改动，先不拉，避免覆盖
-    if (hasPending()) return
-    // 始终拉全量，按内容判断是否变化（避免漏掉并发写入）
-    const res = await get('/api/state')
-    if (!res || !res.data) return
-    // 请求期间本地又产生了新改动 → 丢弃这次结果
-    if (hasPending()) return
-    // 过期响应（版本比本端还旧）→ 丢弃，避免把刚发布的内容覆盖掉
-    if (typeof res.version === 'number' && res.version < version) return
-    if (snapshotKey(res.data) === snapshotKey(sharedSnapshot())) {
-      if (typeof res.version === 'number') version = res.version
-      return
-    }
+// 拉一次数据：带 since 走增量包，服务端变更日志覆盖不到时自动回退全量
+async function pullSince(since) {
+  if (!enabled) return false
+  // 本地还有没推上去的改动，先不拉，避免覆盖
+  if (hasPending()) return false
+  const res = await get('/api/state' + (since ? '?since=' + since : ''))
+  if (!res) return false
+  if (res.__needLogin || res.__needKey) return false
+  if (res.unchanged) {
+    if (typeof res.version === 'number') version = res.version
+    return false
+  }
+  // 请求期间本地又产生了新改动 → 丢弃这次结果
+  if (hasPending()) return false
+  // 过期响应（版本比本端还旧）→ 丢弃，避免把刚发布的内容覆盖掉
+  if (typeof res.version === 'number' && res.version < version) return false
+
+  // 增量包：只应用变化的记录
+  if (res.patch) {
     version = res.version
-    applyShared(res.data)
+    applyPatch(res.patch)
     lastSent = sharedSnapshot()
     emitSync()
+    return true
+  }
+
+  if (!res.data) return false
+  if (snapshotKey(res.data) === snapshotKey(sharedSnapshot())) {
+    if (typeof res.version === 'number') version = res.version
+    return false
+  }
+  version = res.version
+  applyShared(res.data)
+  lastSent = sharedSnapshot()
+  emitSync()
+  return true
+}
+
+let pollTick = 0
+
+function startPolling() {
+  if (polling) return
+  polling = setInterval(() => {
+    pollTick += 1
+    // 后台标签页降频：每 8 个周期（约 32 秒）才拉一次，省流量也省服务器
+    let hidden = false
+    try {
+      hidden = typeof document !== 'undefined' && document.hidden
+    } catch (e) {
+      hidden = false
+    }
+    if (hidden && pollTick % 8 !== 0) return
+    pullSince(version)
   }, 4000)
 }
 

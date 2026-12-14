@@ -1,4 +1,5 @@
 // 文件选择与图片转 base64 —— 统一封装，页面不直接碰平台差异
+import { isRemote, call } from './api.js'
 
 export function formatSize(bytes) {
   const n = Number(bytes) || 0
@@ -239,4 +240,19 @@ export async function toAvatarDataUrl(path) {
   if (smaller && smaller.length <= MAX_AVATAR_DATA_LEN) return smaller
   if (compressed) return compressed
   return await toDataUrl(path)
+}
+
+// 图片落地：能连上后端就上传换成一个短 URL，连不上（纯本地模式）才退回 dataURL。
+// 这样同步包和 localStorage 里只留几十字节的地址，不再塞几百 KB 的 base64。
+export async function persistImage(dataUrl) {
+  const raw = String(dataUrl || '')
+  if (raw.indexOf('data:') !== 0) return raw
+  try {
+    if (!isRemote()) return raw
+    const res = await call('/api/upload', { dataUrl: raw }, 20000)
+    if (res && res.ok && res.url) return res.url
+  } catch (e) {
+    /* 上传失败就退回 dataURL，不阻断用户操作 */
+  }
+  return raw
 }
