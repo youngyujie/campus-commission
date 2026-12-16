@@ -252,6 +252,7 @@ import {
   needStudentId
 } from '../../utils/store.js'
 import { isDesktopNow } from '../../utils/device.js'
+import { toastSuccess, toastError, toastInfo, haptic } from '../../utils/feedback.js'
 
 function pad(n) {
   return n < 10 ? '0' + n : String(n)
@@ -495,7 +496,7 @@ export default {
         return
       }
       if (!this.canSubmit) {
-        uni.showToast({ title: this.hint(), icon: 'none' })
+        toastInfo(this.hint())
         return
       }
       const f = this.form
@@ -523,11 +524,14 @@ export default {
             confirmText: '去整改'
           })
         } else {
-          uni.showToast({ title: r.msg, icon: 'none' })
+          toastError(r.msg)
         }
         return
       }
-      uni.showToast({ title: '发布成功，已在大厅上架', icon: 'success' })
+      // 记住刚发布的单，回大厅后高亮 + 轻触感 + 成功提示
+      try { uni.setStorageSync('cc_just_published', r.task && r.task.id) } catch (e) {}
+      haptic('light')
+      toastSuccess(r.msg)
       setTimeout(() => {
         const pages = getCurrentPages()
         if (pages.length > 1) uni.navigateBack({ delta: 1 })

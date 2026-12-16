@@ -253,10 +253,10 @@
         </view>
         <view
           class="btn btn-primary act-main"
-          :class="{ 'btn-disabled': !action.enabled }"
+          :class="{ 'btn-disabled': !action.enabled, 'act-success': justTaken }"
           @tap="doAction"
         >
-          <text class="act-main-text">{{ action.label }}</text>
+          <text class="act-main-text">{{ justTaken ? '✓ 已接单' : action.label }}</text>
         </view>
       </view>
     </view>
@@ -340,6 +340,7 @@ import Avatar from '../../components/Avatar.vue'
 import { STEPS, creditLevel, tint } from '../../utils/constants.js'
 import { pickFiles, formatSize } from '../../utils/file.js'
 import { pay } from '../../utils/pay.js'
+import { toastSuccess, toastError, haptic } from '../../utils/feedback.js'
 import {
   getTask,
   currentUser,
@@ -380,6 +381,7 @@ export default {
       draft: '',
       dep: { required: 0, have: 0, shortage: 0 },
       depAmount: '',
+      justTaken: false,
       tick: 0
     }
   },
@@ -581,7 +583,13 @@ export default {
           }
           return
         }
-        uni.showToast({ title: r.msg, icon: 'none' })
+        // 成功反馈：按钮先停在「✓ 已接单」，700ms 后再切到下一步
+        this.justTaken = true
+        haptic('light')
+        toastSuccess(r.msg)
+        setTimeout(() => {
+          this.justTaken = false
+        }, 700)
         this.refresh()
       } else if (a.type === 'cancel') {
         uni.showModal({
@@ -592,13 +600,15 @@ export default {
           success: (res) => {
             if (!res.confirm) return
             const r = cancelTask(this.id)
-            uni.showToast({ title: r.msg, icon: 'none' })
+            if (r.ok) toastSuccess(r.msg)
+            else toastError(r.msg)
             this.refresh()
           }
         })
       } else if (a.type === 'start') {
         const r = startWork(this.id)
-        uni.showToast({ title: r.msg, icon: 'none' })
+        if (r.ok) toastSuccess(r.msg)
+        else toastError(r.msg)
         this.refresh()
       } else if (a.type === 'deliver') {
         this.sheet = 'deliver'
@@ -1218,6 +1228,12 @@ export default {
   font-size: 29rpx;
   font-weight: 700;
   color: #ffffff;
+}
+/* 接单成功：按钮先变成成功绿并停一下，再切到下一步 */
+.act-main.act-success {
+  background-color: #21a97e;
+  box-shadow: 0 12rpx 32rpx rgba(33, 169, 126, 0.32);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 .btn-disabled .act-main-text {
   color: #9aa0b4;

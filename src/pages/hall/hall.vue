@@ -1,5 +1,11 @@
 <template>
   <view class="cc-page" :class="{ 'has-side': isDesktop }" @touchstart="onTouchStart" @touchmove="onTouchMove" @touchcancel="onTouchCancel">
+    <!-- 离线提示条：断网常驻浅黄，恢复后转绿 1.5s 再消失 -->
+    <view v-if="offline || netRestored" class="net-bar" :class="offline ? 'net-off' : 'net-on'">
+      <text class="net-dot"></text>
+      <text class="net-text">{{ offline ? '当前离线，改动会在联网后自动同步' : '已恢复连接，数据已同步' }}</text>
+    </view>
+
     <!-- 吸顶导航：滚动时 背景色 / 阴影 / 高度 平滑过渡（280ms ease-out） -->
     <view class="topbar" :class="{ 'topbar-scrolled': scrolled }">
       <text class="topbar-title">委托大厅</text>
@@ -93,7 +99,7 @@
 
         <!-- 桌面端：扁平行（悬停上浮） -->
         <view v-if="isDesktop" class="rows">
-          <view v-for="t in sec.tasks" :key="t.id" class="row" @tap="openTask(t)">
+          <view v-for="t in sec.tasks" :key="t.id" class="row" :class="{ 'just-pub': justPublished === t.id }" @tap="openTask(t)">
             <view class="row-ico"><CatIcon :cat="t.cat.key" :size="34" /></view>
             <view class="row-main">
               <text class="row-title">{{ t.title }}</text>
@@ -111,7 +117,7 @@
 
         <!-- 手机端：卡片（点按上浮） -->
         <view v-else class="cards">
-          <view v-for="t in sec.tasks" :key="t.id" class="mcard" @tap="openTask(t)">
+          <view v-for="t in sec.tasks" :key="t.id" class="mcard" :class="{ 'just-pub': justPublished === t.id }" @tap="openTask(t)">
             <view class="mcard-head">
               <text class="mcard-title">{{ t.title }}</text>
               <text class="mcard-status" :style="{ color: statusColor(t) }">{{ statusText(t) }}</text>
@@ -214,6 +220,9 @@ export default {
     return {
       statusBarHeight: 0,
       loading: false,
+      offline: false,
+      netRestored: false,
+      justPublished: '',
       isDesktop: false,
       scrolled: false,
       categories: [],
@@ -315,6 +324,17 @@ export default {
     if (!guardLogin()) return
     this.categories = listCategories()
     this.refreshUnread()
+    this.checkNetwork()
+    // 刚发布的单：高亮 1.8s 后淡出
+    try {
+      const jp = uni.getStorageSync('cc_just_published')
+      if (jp) {
+        this.justPublished = jp
+        uni.removeStorageSync('cc_just_published')
+        clearTimeout(this._pubTimer)
+        this._pubTimer = setTimeout(() => { this.justPublished = '' }, 1800)
+      }
+    } catch (e) {}
     // 还没有任何数据时先给骨架屏，数据到位或超时后收起
     if (!this.totalTasks) {
       this.loading = true
@@ -342,9 +362,16 @@ export default {
     }
   },
   onUnload() {
-    if (typeof window !== 'undefined' && this._onResize) {
-      window.removeEventListener('resize', this._onResize)
+    if (typeof window !== 'undefined') {
+      if (this._onResize) window.removeEventListener('resize', this._onResize)
+      if (this._netBind) {
+        window.removeEventListener('online', this._netBind.on)
+        window.removeEventListener('offline', this._netBind.off)
+      }
     }
+    clearTimeout(this._skTimer)
+    clearTimeout(this._pubTimer)
+    clearTimeout(this._netTimer)
   },
   onPageScroll(e) {
     this.scrolled = (e && e.scrollTop ? e.scrollTop : 0) > 8
@@ -373,6 +400,36 @@ export default {
       // 手势被系统打断（来电、切换应用等），本次不算点击
       this._moved = true
     },
+    /* 离线提示：同步状态 + 浏览器在线事件 */
+    checkNetwork() {
+      // #ifdef H5
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        this.offline = true
+      }
+      if (typeof window !== 'undefined' && !this._netBound) {
+        this._netBind = {
+          on: () => { this.setOnline(true) },
+          off: () => { this.setOnline(false) }
+        }
+        window.addEventListener('online', this._netBind.on)
+        window.addEventListener('offline', this._netBind.off)
+        this._netBound = true
+      }
+      // #endif
+    },
+    setNetwork(off) {
+      if (off) {
+        clearTimeout(this._netTimer)
+        this.netRestored = false
+        this.offline = true
+      } else if (this.offline) {
+        this.offline = false
+        this.netRestored = true
+        clearTimeout(this._netTimer)
+        this._netTimer = setTimeout(() => { this.netRestored = false }, 1500)
+      }
+    },
+    setOnline(online) { this.setNetwork(!online) },
     isTap() {
       return !this._moved
     },
@@ -510,6 +567,54 @@ export default {
 </script>
 
 <style scoped>
+/* ============ 离线提示条 / 网络恢复 ============ */
+.net-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  letter-spacing: 0.2rpx;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+.net-off {
+  background-color: #fff5db;
+  color: #946200;
+  border-bottom: 2rpx solid #ffe4a3;
+}
+.net-on {
+  background-color: #e6faf2;
+  color: #12845f;
+  border-bottom: 2rpx solid #b9ecd8;
+}
+.net-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  margin-right: 12rpx;
+  background-color: currentColor;
+  opacity: 0.75;
+}
+.net-on .net-dot {
+  animation: net-pulse 900ms ease 2;
+}
+@keyframes net-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.5); opacity: 0.35; }
+}
+/* 刚发布的单：主色描边淡出 */
+.just-pub {
+  border-color: #4c6fff !important;
+  box-shadow: 0 0 0 4rpx rgba(76, 111, 255, 0.16), 0 8rpx 24rpx rgba(76, 111, 255, 0.14) !important;
+  animation: just-pub-fade 1800ms ease forwards;
+}
+@keyframes just-pub-fade {
+  0%, 55% { border-color: #4c6fff; box-shadow: 0 0 0 4rpx rgba(76, 111, 255, 0.16), 0 8rpx 24rpx rgba(76, 111, 255, 0.14); }
+  100% { border-color: rgba(76, 111, 255, 0); box-shadow: 0 0 0 4rpx rgba(76, 111, 255, 0), 0 8rpx 24rpx rgba(76, 111, 255, 0); }
+}
+
 /* ============ 吸顶导航（滚动过渡 280ms ease-out） ============ */
 .topbar {
   position: sticky;
