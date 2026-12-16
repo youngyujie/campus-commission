@@ -43,7 +43,7 @@ export default {
 }
 .empty-desc {
   font-size: 24rpx;
-  color: #b6bac9;
+  color: #6b7280;
   margin-top: 10rpx;
   text-align: center;
   line-height: 1.6;

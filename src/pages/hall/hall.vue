@@ -110,7 +110,7 @@
             </view>
             <view class="mcard-foot">
               <text class="mcard-price">{{ t.budgetLabel }}</text>
-              <text class="mcard-cta">查看 ›</text>
+              <view class="mcard-cta"><text class="mcard-cta-text">查看</text></view>
             </view>
           </view>
         </view>
@@ -812,9 +812,11 @@ export default {
 }
 .row-price {
   margin-left: 16rpx;
-  font-size: 30rpx;
+  font-size: 34rpx;
   font-weight: 800;
   color: #0f172a;
+  letter-spacing: -0.5rpx;
+  font-variant-numeric: tabular-nums;
   flex: none;
 }
 
@@ -847,7 +849,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 30rpx;
-  font-weight: 700;
+  font-weight: 650;
   color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
@@ -880,12 +882,23 @@ export default {
   border-top: 2rpx solid #f1f5f9;
 }
 .mcard-price {
-  font-size: 32rpx;
+  font-size: 38rpx;
   font-weight: 800;
   color: #0f172a;
+  letter-spacing: -0.5rpx;
+  font-variant-numeric: tabular-nums;
 }
 .mcard-cta {
   margin-left: auto;
+  height: 56rpx;
+  padding: 0 26rpx;
+  border-radius: 999rpx;
+  background-color: #eef1ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mcard-cta-text {
   font-size: 24rpx;
   font-weight: 700;
   color: #4c6fff;

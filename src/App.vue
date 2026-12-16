@@ -408,19 +408,20 @@ page {
   .cc-page.has-side .stats-wrap,
   .cc-page.has-side .filter-wrap,
   .cc-page.has-side .list,
-  .cc-page.has-side .tabs {
-    box-sizing: border-box;
-    padding-left: 28px;
-    padding-right: 28px;
-  }
-  .cc-page.has-side .notice {
-    margin-left: 28px;
-    margin-right: 28px;
-  }
+  .cc-page.has-side .tabs,
   .cc-page.has-side .body {
     box-sizing: border-box;
     padding-left: 28px;
     padding-right: 28px;
+    /* 内容列封顶 1160px 并居中：宽屏下不再一路拉到右边缘 */
+    max-width: 1160px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cc-page.has-side .notice {
+    max-width: 1104px;
+    margin-left: auto;
+    margin-right: auto;
   }
   .cc-page.has-side .actionbar-inner {
     max-width: none;

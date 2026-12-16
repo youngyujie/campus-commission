@@ -9,7 +9,7 @@
 
       <view class="profile">
         <view class="avatar-hit" @tap="onAvatarTap">
-          <Avatar :value="me.avatar" :size="112" bg="rgba(255,255,255,0.22)" />
+          <Avatar :value="me.avatar" :size="112" bg="rgba(76,111,255,0.10)" />
         </view>
         <view class="col flex1">
           <view class="row">
@@ -873,7 +873,7 @@ export default {
 
 <style scoped>
 .hero {
-  background-color: #4c6fff;
+  background: linear-gradient(180deg, #eef1ff 0%, #f6f8ff 52%, #f5f7fb 100%);
   padding: 0 32rpx 32rpx;
   border-bottom-left-radius: 40rpx;
   border-bottom-right-radius: 40rpx;
@@ -888,12 +888,12 @@ export default {
 .hero-page-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #ffffff;
+  color: #14161f;
 }
 .hero-edit {
   font-size: 23rpx;
-  color: rgba(255, 255, 255, 0.9);
-  background-color: rgba(255, 255, 255, 0.18);
+  color: #4c6fff;
+  background-color: #eef1ff;
   padding: 8rpx 20rpx;
   border-radius: 999rpx;
 }
@@ -906,7 +906,7 @@ export default {
   width: 112rpx;
   height: 112rpx;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(76, 111, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -916,17 +916,17 @@ export default {
 .p-name {
   font-size: 34rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #14161f;
   margin-right: 10rpx;
 }
 .p-level {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(76, 111, 255, 0.12);
   padding: 4rpx 14rpx;
   border-radius: 999rpx;
 }
 .p-level-text {
   font-size: 19rpx;
-  color: #ffffff;
+  color: #4c6fff;
   font-weight: 600;
 }
 .p-title {
@@ -940,7 +940,7 @@ export default {
 }
 .p-sub {
   font-size: 22rpx;
-  color: rgba(255, 255, 255, 0.78);
+  color: #6b7280;
   margin-top: 8rpx;
 }
 .p-credit {
@@ -951,19 +951,21 @@ export default {
 .p-credit-num {
   font-size: 40rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #4c6fff;
   line-height: 1.1;
 }
 .p-credit-label {
   font-size: 18rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #6b7280;
   margin-top: 4rpx;
 }
 .stats {
   display: flex;
   flex-direction: row;
   margin-top: 30rpx;
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: #ffffff;
+  border: 2rpx solid #e6ebf5;
+  box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
   border-radius: 24rpx;
   padding: 22rpx 0;
 }
@@ -976,12 +978,12 @@ export default {
 .stat-num {
   font-size: 32rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #14161f;
   line-height: 1.1;
 }
 .stat-label {
   font-size: 19rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #6b7280;
   margin-top: 6rpx;
 }
 .body {

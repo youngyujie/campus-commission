@@ -54,6 +54,7 @@
           <text class="label mb-0">常用模板</text>
           <text class="tpl-hint">点一下自动填好，可再改</text>
         </view>
+        <view class="tpl-wrap">
         <scroll-view class="tpl-scroll" scroll-x :show-scrollbar="false">
           <view class="tpl-inner">
             <view v-for="t in templates" :key="t.key" class="tpl" @tap="applyTemplate(t)">
@@ -62,6 +63,8 @@
             </view>
           </view>
         </scroll-view>
+        <view class="tpl-fade"></view>
+        </view>
       </view>
 
       <!-- 描述 -->
@@ -640,10 +643,23 @@ export default {
   font-size: 21rpx;
   color: #6b7280;
 }
+.tpl-wrap {
+  position: relative;
+}
 .tpl-scroll {
   width: 100%;
   white-space: nowrap;
   margin-top: 18rpx;
+}
+/* 右边缘渐隐：提示这一行还能往左滑，不再被硬生生裁断 */
+.tpl-fade {
+  position: absolute;
+  right: -8rpx;
+  top: 0;
+  bottom: 0;
+  width: 64rpx;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff 88%);
 }
 .tpl-inner {
   display: flex;
