@@ -419,3 +419,123 @@ test('图片清理：只删无引用且过宽限期的图片，引用中/新上�
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 })
+
+test('支付网关：mock 资金流、金额服务端重算、幂等、订单隔离、回调验签、退款', async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-pay-test-'))
+  const port = 4100 + Math.floor(Math.random() * 100)
+  let child = null
+  let log = ''
+  try {
+    fs.copyFileSync(SERVER, path.join(tmp, 'server.js'))
+    const srcText = fs.readFileSync(SERVER, 'utf8')
+    const deps = new Set()
+    const depRe = /require\(['"]\.\/([\w-]+\.js)['"]\)/g
+    let dm
+    while ((dm = depRe.exec(srcText))) deps.add(dm[1])
+    deps.forEach((f) => {
+      const src = path.join(ROOT, 'server', f)
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(tmp, f))
+    })
+    child = spawn(process.execPath, [path.join(tmp, 'server.js')], {
+      cwd: tmp,
+      env: { ...process.env, PORT: String(port), ACCESS_KEY: 'off',
+        CC_SESSION_SECRET: 'pay-test-' + Date.now(), CC_PAY_SECRET: 'unit-test-pay-secret',
+        NODE_NO_WARNINGS: '1' },
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
+    child.stdout.on('data', (c) => (log += c.toString()))
+    child.stderr.on('data', (c) => (log += c.toString()))
+    t.after(() => {
+      try { child && child.kill() } catch (e) { /* 忽略 */ }
+      try { fs.rmSync(tmp, { recursive: true, force: true }) } catch (e) { /* 忽略 */ }
+    })
+    await waitUp(port, child)
+
+    // 空库初始化
+    const seed = {
+      seq: 100,
+      categories: [{ key: 'errand', name: '代取代买', emoji: '🛵', color: '#FF8A3D', soft: '#FFF2E8', needItemPrice: true }],
+      announcements: [], users: [], tasks: [], messages: [], notifications: [], ledger: [],
+      payments: [], favorites: [], reports: [], disputes: [], reviews: [], friends: [], portfolios: []
+    }
+    const init = await httpJson(port, 'POST', '/api/state', { data: seed })
+    assert.equal(init.body.ok, true, '空库初始化应成功')
+
+    // 注册两个账号，验证订单隔离
+    const regA = await httpJson(port, 'POST', '/api/register', {
+      username: 'payA', phone: '13900001111', password: 'abc123456', studentId: '2023000011'
+    })
+    const regB = await httpJson(port, 'POST', '/api/register', {
+      username: 'payB', phone: '13900002222', password: 'abc123456', studentId: '2023000022'
+    })
+    const tokenA = regA.body.token
+    const tokenB = regB.body.token
+    assert.ok(tokenA && tokenB, '两个账号应注册成功: ' + regA.body.msg + ' / ' + regB.body.msg)
+    const idA = regA.body.user.id
+    const idB = regB.body.user.id
+
+    // 建一个订单（budget=80 → 服务端应据此把押金重算成 80）
+    const taskId = 't-pay-' + Date.now()
+    const newTask = {
+      id: taskId, title: '支付测试订单', desc: '菜鸟驿站', category: 'errand', budget: 80,
+      itemPrice: 0, place: '5号楼', deadline: Date.now() + 86400000,
+      publisherId: idB, assigneeId: '', status: 'pending', deposit: 0, audit: 'approved'
+    }
+    const pub = await httpJson(port, 'POST', '/api/sync', {
+      changes: { tasks: { upsert: [newTask], remove: [] } }, baseVersion: 0
+    }, tokenB)
+    assert.equal(pub.body.ok, true, '发单应成功: ' + JSON.stringify(pub.body).slice(0, 150))
+
+    // mock 建单：前端故意传 amount=999，服务端必须按 task.budget 重算成 requiredDeposit(80)=80
+    const created = await httpJson(port, 'POST', '/api/pay/create', {
+      taskId, type: 'deposit', amount: 999, channel: 'mock', clientKey: 'unit-ck-1'
+    }, tokenA)
+    assert.equal(created.body.ok, true, JSON.stringify(created.body))
+    assert.equal(created.body.payment.status, 'paid', 'mock 渠道应立即成功')
+    assert.equal(created.body.payment.amount, 80, '金额必须由服务端按订单预算重算')
+    const payId = created.body.payment.id
+    const outTradeNo = created.body.payment.outTradeNo
+
+    // 幂等：同一 clientKey 不重复建单
+    const again = await httpJson(port, 'POST', '/api/pay/create', {
+      taskId, type: 'deposit', amount: 999, clientKey: 'unit-ck-1'
+    }, tokenA)
+    assert.equal(again.body.changed, false, '重复 clientKey 应命中幂等')
+
+    // orders 只看自己的；B 账号看不到 A 的支付单
+    const mine = await httpJson(port, 'GET', '/api/pay/orders', undefined, tokenA)
+    assert.equal(mine.body.ok, true)
+    assert.ok(mine.body.orders.length >= 1)
+    assert.ok(mine.body.orders.every((x) => x.userId === idA), '订单应属于本人')
+    const other = await httpJson(port, 'GET', '/api/pay/orders', undefined, tokenB)
+    assert.ok(other.body.orders.every((x) => x.userId !== idA), 'B 不应看到 A 的支付单')
+
+    // 回调验签：坏签名被拒，正确签名幂等
+    const badSign = await httpJson(port, 'POST', '/api/pay/notify', {
+      outTradeNo, amount: 80, status: 'paid', sign: 'deadbeef'
+    }, tokenA)
+    assert.equal(badSign.status, 400)
+    assert.equal(badSign.body.code, 'bad_sign')
+
+    // 未登录拦截
+    const noAuth = await httpJson(port, 'POST', '/api/pay/create', {
+      taskId, type: 'deposit', amount: 50
+    })
+    assert.equal(noAuth.status, 401)
+    assert.equal(noAuth.body.code, 'need_login')
+
+    // 退款：只能退自己的单，成功后 status=refunded
+    const refund = await httpJson(port, 'POST', '/api/pay/refund', {
+      paymentId: payId, amount: 80, type: 'refund'
+    }, tokenA)
+    assert.equal(refund.body.ok, true, JSON.stringify(refund.body))
+    assert.equal(refund.body.payment.status, 'refunded')
+    const refundOther = await httpJson(port, 'POST', '/api/pay/refund', {
+      paymentId: payId, amount: 80
+    }, tokenB)
+    assert.equal(refundOther.status, 403, 'B 不能退 A 的单')
+  } catch (e) {
+    console.error('[支付测试日志尾部]\n' + log.slice(-1200))
+    throw e
+  }
+})

@@ -24,10 +24,12 @@ jobs:
           node --check server/ai.js
           node --check server/upload-cleaner.js
           node --check server/clean-uploads.js
+          node --check server/pay.js
           node --check server/migrate-json-to-sqlite.js
           node --check tests/api.spec.js
+          cp src/utils/pay.js /tmp/cc-pay.mjs && node --check /tmp/cc-pay.mjs
           cp src/utils/sync.js /tmp/cc-sync.mjs && node --check /tmp/cc-sync.mjs
 
-      # 8 条主链路接口测试：脚本自起一个隔离服务实例，不依赖外部数据库
-      - name: 接口冒烟（8 条主链路）
+      # 接口测试（主链路/AI/并发合并/图片清理/支付）：脚本自起隔离服务实例，不依赖外部数据库
+      - name: 接口冒烟（5 组用例）
         run: node --test tests/api.spec.js
