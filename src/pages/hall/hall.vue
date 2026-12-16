@@ -761,6 +761,12 @@ export default {
     box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.13);
   }
 }
+/* 桌面端点击也走按下反馈；触屏设备按下同样生效 */
+.row:active {
+  transform: translateY(1rpx) scale(0.995);
+  background-color: #f7f9fc;
+  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.06);
+}
 .row-ico {
   width: 64rpx;
   height: 64rpx;
@@ -829,8 +835,8 @@ export default {
     box-shadow 280ms cubic-bezier(0, 0, 0.58, 1);
 }
 .mcard:active {
-  transform: translateY(-3rpx) scale(1.01);
-  box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.14);
+  transform: translateY(2rpx) scale(0.992);
+  box-shadow: 0 6rpx 14rpx rgba(15, 23, 42, 0.07);
 }
 .mcard-head {
   display: flex;

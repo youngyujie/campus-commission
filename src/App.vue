@@ -58,6 +58,41 @@ page,
   --sh-card: 0 8rpx 28rpx rgba(76, 111, 255, 0.07);
   --sh-float: 0 12rpx 32rpx rgba(76, 111, 255, 0.3);
   --sh-press: 0 4rpx 14rpx rgba(76, 111, 255, 0.18);
+
+  /* 间距：8rpx 一档（= 4px），页面里不再写 13rpx / 18rpx 这种随手值 */
+  --sp-1: 8rpx;
+  --sp-2: 16rpx;
+  --sp-3: 24rpx;
+  --sp-4: 32rpx;
+  --sp-5: 40rpx;
+  --sp-6: 48rpx;
+  --sp-8: 64rpx;
+
+  /* 字阶：6 档封顶，标题/正文/辅助/微小各归其位 */
+  --fs-xs: 22rpx;
+  --fs-sm: 24rpx;
+  --fs-base: 28rpx;
+  --fs-md: 30rpx;
+  --fs-lg: 36rpx;
+  --fs-xl: 44rpx;
+
+  /* 动效：时长三档 + 两条标准缓动 */
+  --dur-fast: 100ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --ease-emph: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 按压反馈：全站统一用这四个值 */
+  --press-scale: 0.98;
+  --press-dim: 0.96;
+  --hover-lift: -4rpx;
+  --disabled-op: 0.45;
+
+  /* 中性阴影三级：替代带主色的投影，避免卡片发蓝光 */
+  --sh-1: 0 2rpx 4rpx rgba(15, 23, 42, 0.05);
+  --sh-2: 0 16rpx 48rpx -24rpx rgba(15, 23, 42, 0.16);
+  --sh-3: 0 32rpx 72rpx -24rpx rgba(15, 23, 42, 0.2);
 }
 
 page {
@@ -65,9 +100,11 @@ page {
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC',
     'Microsoft YaHei', sans-serif;
   color: #14161f;
-  font-size: 28rpx;
+  font-size: var(--fs-base, 28rpx);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* 移动端点击不再闪一层系统蓝 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cc-page {
@@ -105,31 +142,31 @@ page {
 }
 /* 小程序 flex gap 支持不一致，统一用 margin 控制间距 */
 .mr-8 {
-  margin-right: 8rpx;
+  margin-right: var(--sp-1);
 }
 .mr-12 {
   margin-right: 12rpx;
 }
 .mr-16 {
-  margin-right: 16rpx;
+  margin-right: var(--sp-2);
 }
 .mr-20 {
   margin-right: 20rpx;
 }
 .mt-8 {
-  margin-top: 8rpx;
+  margin-top: var(--sp-1);
 }
 .mt-12 {
   margin-top: 12rpx;
 }
 .mt-16 {
-  margin-top: 16rpx;
+  margin-top: var(--sp-2);
 }
 .mt-24 {
-  margin-top: 24rpx;
+  margin-top: var(--sp-3);
 }
 .mt-32 {
-  margin-top: 32rpx;
+  margin-top: var(--sp-4);
 }
 .ml-auto {
   margin-left: auto;
@@ -137,26 +174,26 @@ page {
 
 /* ---------- 文字 ---------- */
 .t-title {
-  font-size: 36rpx;
+  font-size: var(--fs-lg);
   font-weight: 700;
   letter-spacing: -0.5rpx;
   color: var(--ink);
 }
 .t-sub {
-  font-size: 30rpx;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--ink);
 }
 .t-body {
-  font-size: 28rpx;
+  font-size: var(--fs-base);
   color: var(--ink-2);
 }
 .t-muted {
-  font-size: 24rpx;
+  font-size: var(--fs-sm);
   color: var(--ink-3);
 }
 .t-tiny {
-  font-size: 22rpx;
+  font-size: var(--fs-xs);
   color: var(--ink-4);
 }
 .t-num {
@@ -201,11 +238,11 @@ page {
   font-size: 30rpx;
   font-weight: 600;
   box-sizing: border-box;
-  transition: transform 0.12s ease, opacity 0.12s ease;
+  transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out);
 }
 .btn:active {
-  transform: scale(0.97);
-  opacity: 0.9;
+  transform: scale(var(--press-scale));
+  filter: brightness(var(--press-dim));
 }
 .btn-primary {
   background-color: var(--primary);
@@ -244,6 +281,89 @@ page {
   border-radius: var(--r-pill);
   font-size: 22rpx;
   font-weight: 600;
+}
+
+/* ============================================================
+   全站按压反馈
+   只挑「点下去有动作」的类，避开 .row / .card 这类布局通用类
+   （大厅桌面端的 .row 在 hall.vue 里另有 scoped 规则）
+   ============================================================ */
+.btn,
+.mini-btn,
+.mini-soft,
+.fr-btn,
+.fr-btn-ghost,
+.bb-btn,
+.empty-btn,
+.reset-btn,
+.crop-btn,
+.u-manage-btn,
+.submit,
+.switch-link,
+.m-switch-link,
+.menu-item,
+.info-row,
+.quick-chip,
+.chip,
+.tab,
+.mcard,
+.local-item,
+.local-head,
+.person,
+.ucard,
+.tpl,
+.att-add,
+.att-del,
+.topbar-link,
+.sn-item {
+  transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn:active,
+.mini-btn:active,
+.mini-soft:active,
+.fr-btn:active,
+.fr-btn-ghost:active,
+.bb-btn:active,
+.empty-btn:active,
+.reset-btn:active,
+.crop-btn:active,
+.u-manage-btn:active,
+.submit:active,
+.switch-link:active,
+.m-switch-link:active,
+.menu-item:active,
+.info-row:active,
+.quick-chip:active,
+.chip:active,
+.tab:active,
+.local-head:active,
+.tpl:active,
+.att-add:active,
+.att-del:active,
+.topbar-link:active,
+.sn-item:active {
+  transform: scale(var(--press-scale));
+  filter: brightness(var(--press-dim));
+}
+
+/* 整张卡片：按下只轻微下沉，不整体缩放，避免内容跟着抖 */
+.mcard:active,
+.ucard:active,
+.person:active,
+.local-item:active {
+  transform: translateY(2rpx) scale(0.992);
+  filter: brightness(0.97);
+}
+
+/* 禁用态不响应按压 */
+.btn-disabled:active,
+.locked-btn:active {
+  transform: none;
+  filter: none;
 }
 
 /* ---------- 动效 ---------- */
