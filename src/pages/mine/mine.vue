@@ -391,6 +391,7 @@ import {
 } from '../../utils/store.js'
 import { isDesktopNow } from '../../utils/device.js'
 import tapGuard from '../../utils/tapguard.js'
+import { pay } from '../../utils/pay.js'
 
 export default {
   components: { TabBar, SideNav, TaskCard, EmptyState, Avatar, AvatarCropper, AvatarViewer },
@@ -550,8 +551,22 @@ export default {
       this.rechargeAmount = '50'
       this.sheet = 'recharge'
     },
-    doRecharge() {
-      const r = rechargeDeposit(this.rechargeAmount)
+    async doRecharge() {
+      const amt = Number(this.rechargeAmount)
+      if (!(amt > 0)) {
+        uni.showToast({ title: '请输入有效金额', icon: 'none' })
+        return
+      }
+      const me = currentUser()
+      uni.showLoading({ title: '支付处理中…' })
+      // 先走支付网关留资金流水，成功后再记押金账（本地演示与远端都兼容）
+      const pr = await pay({ userId: me ? me.id : '', type: 'deposit', amount: amt })
+      uni.hideLoading()
+      if (!pr.ok) {
+        uni.showToast({ title: pr.msg, icon: 'none' })
+        return
+      }
+      const r = rechargeDeposit(amt)
       if (!r.ok) {
         uni.showToast({ title: r.msg, icon: 'none' })
         return

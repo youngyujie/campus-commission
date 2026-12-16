@@ -339,6 +339,7 @@ import AppHeader from '../../components/AppHeader.vue'
 import Avatar from '../../components/Avatar.vue'
 import { STEPS, creditLevel, tint } from '../../utils/constants.js'
 import { pickFiles, formatSize } from '../../utils/file.js'
+import { pay } from '../../utils/pay.js'
 import {
   getTask,
   currentUser,
@@ -618,10 +619,19 @@ export default {
         uni.navigateTo({ url: '/pages/review/review?taskId=' + this.id })
       }
     },
-    payDeposit() {
+    async payDeposit() {
       const amt = Number(this.depAmount) || 0
       if (amt <= 0) {
         uni.showToast({ title: '请输入缴纳金额', icon: 'none' })
+        return
+      }
+      const me = currentUser()
+      uni.showLoading({ title: '支付处理中…' })
+      // 带 taskId，服务端按订单预算重算应缴押金并留支付流水（金额以服务端为准）
+      const pr = await pay({ userId: me ? me.id : '', taskId: this.id, type: 'deposit', amount: amt })
+      uni.hideLoading()
+      if (!pr.ok) {
+        uni.showToast({ title: pr.msg, icon: 'none' })
         return
       }
       const r = rechargeDeposit(amt)
