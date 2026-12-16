@@ -14,6 +14,7 @@ const zlib = require('zlib')
 const { SqlStore } = require('./db.js')
 const AI = require('./ai.js')
 const UploadCleaner = require('./upload-cleaner.js')
+const Pay = require('./pay.js')
 
 const PORT = Number(process.env.PORT) || 3000
 const ROOT = __dirname
@@ -61,6 +62,7 @@ const COLLECTIONS = [
   'reports',
   'friends',
   'ledger',
+  'payments',
   'categories'
 ]
 
@@ -405,6 +407,7 @@ function filterFor(me) {
     out.messages = d.messages || []
     out.notifications = d.notifications || []
     out.ledger = d.ledger || []
+    out.payments = d.payments || []
     out.favorites = d.favorites || []
     out.reports = d.reports || []
     out.disputes = d.disputes || []
@@ -412,6 +415,7 @@ function filterFor(me) {
     out.messages = relatedToMe(d.messages, uid, ['fromId', 'toId'])
     out.notifications = mineOnly(d.notifications, uid)
     out.ledger = mineOnly(d.ledger, uid)
+    out.payments = mineOnly(d.payments, uid)
     out.favorites = mineOnly(d.favorites, uid)
     out.reports = mineOnly(d.reports, uid)
     // 申诉：自己提的，或自己那单的
@@ -569,6 +573,8 @@ function load() {
       console.error('[数据] 自动迁移失败：', e.message)
     }
   }
+  // 旧库没有 payments 字段：补齐空数组，避免新接口读写时报错
+  if (db && db.data && !Array.isArray(db.data.payments)) db.data.payments = []
 }
 
 function save() {
@@ -740,6 +746,7 @@ function filterOne(name, rec, me) {
       return rec.fromId === uid || rec.toId === uid ? rec : null
     case 'notifications':
     case 'ledger':
+    case 'payments':
     case 'favorites':
     case 'reports':
     case 'portfolios':
@@ -1244,6 +1251,8 @@ const server = http.createServer(async (req, res) => {
       sseClients: sseClients.size,
       storage: sqlStore ? 'sqlite+json-mirror' : 'json-only',
       uploads: UploadCleaner.stats(UPLOAD_DIR),
+      payments: (d.payments || []).length,
+      pay: Pay.payStatus(process.env),
       ai: AI.aiStatus(process.env)
     })
     return
@@ -1670,6 +1679,103 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // 支付网关：mock 默认走通资金流，真实渠道预留（密钥只在服务端，回调一律验签）
+  if (pathname.indexOf('/api/pay/') === 0 && req.method === 'POST') {
+    const me = whoami(req)
+    if (!me) {
+      send(res, 401, { ok: false, code: 'need_login', msg: '请先登录' })
+      return
+    }
+    const body = (await readBody(req)) || {}
+
+    // 创建支付单：押金金额一律按 task.budget 由服务端重算，绝不信任前端传来的 amount
+    if (pathname === '/api/pay/create') {
+      let amount = Math.round(Number(body.amount))
+      const type = String(body.type || 'deposit')
+      const taskId = String(body.taskId || '')
+      if (type === 'deposit' && taskId) {
+        const t = ((db.data && db.data.tasks) || []).find((x) => x && x.id === taskId)
+        if (!t) {
+          send(res, 404, { ok: false, msg: '订单不存在' })
+          return
+        }
+        amount = Pay.requiredDeposit(t.budget)
+      }
+      const r = Pay.createPayment(
+        db,
+        {
+          userId: me.id,
+          taskId,
+          type,
+          amount,
+          channel: String(body.channel || 'mock'),
+          clientKey: String(body.clientKey || '')
+        },
+        process.env
+      )
+      if (!r.ok) {
+        send(res, 400, r)
+        return
+      }
+      if (r.changed) {
+        markChange('payments', r.payment.id, 'upsert')
+        commit()
+      }
+      send(res, 200, r)
+      return
+    }
+
+    // 支付回调：验签在 Pay.notify 内部做（含 timingSafeEqual），失败一律 400
+    if (pathname === '/api/pay/notify') {
+      const r = Pay.notify(db, body, process.env)
+      if (!r.ok) {
+        send(res, 400, r)
+        return
+      }
+      if (r.changed) {
+        markChange('payments', r.payment.id, 'upsert')
+        commit()
+      }
+      send(res, 200, r)
+      return
+    }
+
+    // 退款 / 扣罚：只允许退自己的支付单（管理员除外）
+    if (pathname === '/api/pay/refund') {
+      const list = (db.data && db.data.payments) || []
+      const target = list.find((x) => x && x.id === String(body.paymentId || ''))
+      if (!target) {
+        send(res, 404, { ok: false, msg: '支付单不存在' })
+        return
+      }
+      if (me.role !== 'admin' && target.userId !== me.id) {
+        send(res, 403, { ok: false, msg: '无权操作他人的支付单' })
+        return
+      }
+      const r = Pay.refund(db, body, process.env)
+      if (!r.ok) {
+        send(res, 400, r)
+        return
+      }
+      if (r.changed) {
+        markChange('payments', r.payment.id, 'upsert')
+        commit()
+      }
+      send(res, 200, r)
+      return
+    }
+  }
+
+  if (pathname === '/api/pay/orders' && req.method === 'GET') {
+    const me = whoami(req)
+    if (!me) {
+      send(res, 401, { ok: false, code: 'need_login', msg: '请先登录' })
+      return
+    }
+    send(res, 200, { ok: true, orders: Pay.paymentsOf(db, me.id) })
+    return
+  }
+
   // 拉取数据：必须登录，只给这个人该看的那部分
   // 带 since=版本号 时优先返回增量包（patch），日志覆盖不到才回退全量
   if (pathname === '/api/state' && req.method === 'GET') {
@@ -1803,6 +1909,13 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(
     '  AI 接口：  ' +
       (process.env.AI_API_KEY ? '已配置模型 ' + (process.env.AI_MODEL || 'gpt-4o-mini') : '未配置模型，使用规则兜底（演示不中断）')
+  )
+  const ps = Pay.payStatus(process.env)
+  console.log(
+    '  支付网关：  ' +
+      (ps.channel === 'mock'
+        ? 'mock 模拟渠道（资金流演示完整，不碰真实资金）'
+        : ps.secretConfigured ? '真实渠道 ' + ps.channel + '（已配置密钥）' : '真实渠道 ' + ps.channel + '（缺密钥，建单会被拒绝）')
   )
   console.log('  当前版本：  ' + db.version + (db.data ? '（已有数据）' : '（空库，等待首次初始化）'))
   if (String(process.env.CC_SESSION_SECRET || '') === '') {
