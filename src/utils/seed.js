@@ -634,6 +634,15 @@ export const seedLedger = [
 
 export const seedReports = []
 
+// 支付单：资金流水/对账记录。演示数据用 mock 渠道，已完成订单带缴纳与退还两条。
+// 真实渠道（微信/校园卡）预留，字段一致，仅 channel 不同。
+export const seedPayments = [
+  { id: 'pay1', userId: 'u1', taskId: 't12', type: 'deposit', amount: 45, channel: 'mock', status: 'paid', outTradeNo: 'MOCK202611120001', createdAt: now - 6 * D, settledAt: now - 6 * D + 60000 },
+  { id: 'pay2', userId: 'u3', taskId: 't6', type: 'deposit', amount: 30, channel: 'mock', status: 'paid', outTradeNo: 'MOCK202611130002', createdAt: now - 3 * D, settledAt: now - 3 * D + 60000 },
+  { id: 'pay3', userId: 'u4', taskId: 't7', type: 'deposit', amount: 20, channel: 'mock', status: 'paid', outTradeNo: 'MOCK202611140003', createdAt: now - 2 * D, settledAt: now - 2 * D + 60000 },
+  { id: 'pay4', userId: 'u1', taskId: 't12', type: 'release', amount: 45, channel: 'mock', status: 'paid', outTradeNo: 'MOCK202611160004', createdAt: now - 5 * D, settledAt: now - 5 * D + 60000 }
+]
+
 export function seedState() {
   return {
     users: JSON.parse(JSON.stringify(seedUsers)),
@@ -648,6 +657,7 @@ export function seedState() {
     reports: JSON.parse(JSON.stringify(seedReports)),
     friends: JSON.parse(JSON.stringify(seedFriends)),
     ledger: JSON.parse(JSON.stringify(seedLedger)),
+    payments: JSON.parse(JSON.stringify(seedPayments)),
     categories: JSON.parse(JSON.stringify(CATEGORIES)),
     sessionUserId: '',
     seq: 2000

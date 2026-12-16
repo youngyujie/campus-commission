@@ -45,6 +45,7 @@ export const SHARED_KEYS = [
   'reports',
   'friends',
   'ledger',
+  'payments',
   'categories'
 ]
 
@@ -77,6 +78,7 @@ export function init() {
       // 旧数据补字段
       if (!Array.isArray(state.friends)) state.friends = []
       if (!Array.isArray(state.ledger)) state.ledger = []
+      if (!Array.isArray(state.payments)) state.payments = []
       if (!Array.isArray(state.portfolios)) state.portfolios = []
       if (!Array.isArray(state.reports)) state.reports = []
       mergeVault()
@@ -1186,6 +1188,49 @@ export function depositOf(user) {
   return u ? Number(u.deposit) || 0 : 0
 }
 
+// 底层支付流水记录：可指定 userId（返还/扣罚时对象可能不是当前登录者）
+function recordPaymentFor(userId, { taskId, type, amount, channel } = {}) {
+  const s = init()
+  const n = Number(amount)
+  if (!(n > 0) || !userId) return null
+  const pay = {
+    id: nextId('pay'),
+    userId: userId,
+    taskId: taskId || '',
+    type: type || 'deposit',
+    amount: n,
+    channel: channel || 'mock',
+    status: 'paid',
+    outTradeNo: 'LOCAL' + Date.now() + s.seq + Math.floor(Math.random() * 1000),
+    createdAt: Date.now(),
+    settledAt: Date.now()
+  }
+  if (!Array.isArray(s.payments)) s.payments = []
+  s.payments.unshift(pay)
+  return pay
+}
+
+// 支付单（本地演示模式）：mock 渠道立即成功。
+// 远端模式下支付单由服务端 /api/pay/create 生成并下发，客户端通用同步无权写这个集合。
+export function recordPaymentLocal({ taskId, type, amount, channel } = {}) {
+  const me = currentUser()
+  if (!me) return { ok: false, msg: '请先登录' }
+  const n = Number(amount)
+  if (!(n > 0)) return { ok: false, msg: '支付金额无效' }
+  const pay = recordPaymentFor(me.id, { taskId, type, amount: n, channel })
+  persist()
+  return { ok: true, payment: pay }
+}
+
+// 我的支付单（按时间倒序）
+export function paymentsOf(userId) {
+  const s = init()
+  const uid = userId || (currentUser() || {}).id
+  return (s.payments || [])
+    .filter((p) => p.userId === uid)
+    .sort((a, b) => b.createdAt - a.createdAt)
+}
+
 // 模拟缴纳/补交押金（演示环境直接记账，不对接真实支付）
 export function rechargeDeposit(amount) {
   const me = currentUser()
@@ -1253,8 +1298,9 @@ export function takeTask(id) {
     }
   }
 
-  // 冻结押金
+  // 冻结押金（资金流水：deposit 类型，对应这笔订单）
   me.deposit = have - required
+  recordPaymentFor(me.id, { taskId: t.id, type: 'deposit', amount: required })
   t.assigneeId = me.id
   t.status = 'assigned'
   t.deposit = required
@@ -1337,9 +1383,10 @@ export function acceptDeliverable(id) {
   if (publisher) addLedger(publisher.id, t.id, 'expense', t.budget, t.title)
   if (assignee) addLedger(assignee.id, t.id, 'income', t.budget, t.title)
 
-  // 退还服务商押金
+  // 退还服务商押金（资金流水：release 类型）
   if (assignee && t.deposit && !t.depositReturned) {
     assignee.deposit = (Number(assignee.deposit) || 0) + Number(t.deposit)
+    recordPaymentFor(assignee.id, { taskId: t.id, type: 'release', amount: t.deposit })
     t.depositReturned = true
   }
 
@@ -1893,6 +1940,8 @@ export function resolveDispute(id, { action, reply }) {
         const penalty = Math.max(10, Math.round(frozen * 0.5))
         const back = Math.max(0, frozen - penalty)
         target.deposit = (Number(target.deposit) || 0) + back
+        recordPaymentFor(target.id, { taskId: t.id, type: 'penalty', amount: penalty })
+        if (back > 0) recordPaymentFor(target.id, { taskId: t.id, type: 'release', amount: back })
         t.depositReturned = true
         t.depositPenalty = penalty
         d.penalty = penalty
