@@ -51,14 +51,23 @@ NODE_BIN=$(command -v node)
 echo "== 2/7 复制文件到 $APP_DIR =="
 $SUDO mkdir -p "$APP_DIR"
 $SUDO cp -f ./server.js ./package.json "$APP_DIR"/
-# 管理脚本也带上，方便在 /opt 目录里直接跑
-if [ -f ./make-admin.js ]; then
-  $SUDO cp -f ./make-admin.js "$APP_DIR"/
-fi
-# 管理脚本也带上，方便在 /opt 目录里直接跑
-if [ -f ./make-admin.js ]; then
-  $SUDO cp -f ./make-admin.js "$APP_DIR"/
-fi
+# 自动复制 server.js 里 require('./xxx.js') 的同目录依赖模块。
+# 后端改造陆续加了 db.js / ai.js / upload-cleaner.js / pay.js，以前这里只拷 server.js，
+# 会导致服务器上「本地跑得好好的、一部署就缺模块起不来」。以后新增模块无需再改本脚本。
+for dep in $(grep -oE "require\(['\"]\./[A-Za-z0-9_-]+\.js['\"]\)" ./server.js | sed -E "s/.*\.\/([A-Za-z0-9_-]+\.js).*/\1/" | sort -u); do
+  if [ -f "./$dep" ]; then
+    $SUDO cp -f "./$dep" "$APP_DIR/"
+    echo "  已带上依赖：$dep"
+  else
+    echo "  警告：缺少依赖 $dep，服务可能无法启动" >&2
+  fi
+done
+# 管理工具脚本（建管理员 / SQLite 迁移 / 图片清理 CLI），方便在 /opt 目录里直接跑
+for tool in make-admin.js migrate-json-to-sqlite.js clean-uploads.js; do
+  if [ -f "./$tool" ]; then
+    $SUDO cp -f "./$tool" "$APP_DIR/"
+  fi
+done
 if [ -d ./public ]; then
   $SUDO mkdir -p "$APP_DIR/public"
   $SUDO cp -rf ./public/. "$APP_DIR/public/"
