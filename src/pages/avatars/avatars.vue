@@ -170,7 +170,7 @@ export default {
 }
 .preview-tip {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 30rpx;
 }
 .body {
@@ -236,7 +236,7 @@ export default {
 }
 .empty-desc {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   text-align: center;
   line-height: 1.6;
   margin-top: 12rpx;

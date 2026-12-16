@@ -356,7 +356,7 @@ export default {
 }
 .result-count {
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .rcard {
   background-color: #ffffff;
@@ -378,7 +378,7 @@ export default {
 }
 .rcard-cat {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .rcard-status {
   font-size: 21rpx;
@@ -394,7 +394,7 @@ export default {
 .rcard-desc {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 6rpx;
 }
 .rcard-foot {
@@ -408,7 +408,7 @@ export default {
 }
 .rcard-meta {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .rcard-price {
   font-size: 30rpx;

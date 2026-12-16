@@ -641,7 +641,7 @@ export default {
 }
 .tab {
   font-size: 25rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 600;
   padding: 24rpx 20rpx 20rpx;
   border-bottom: 4rpx solid transparent;
@@ -703,7 +703,7 @@ export default {
 }
 .stat-label {
   font-size: 19rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 8rpx;
 }
 .card {
@@ -760,7 +760,7 @@ export default {
 }
 .hot-count {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
   width: 50rpx;
   text-align: right;
 }
@@ -772,7 +772,7 @@ export default {
 .card-desc {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.55;
   margin-top: 10rpx;
 }
@@ -784,7 +784,7 @@ export default {
 }
 .meta-item {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
   background-color: #f5f7fb;
   padding: 6rpx 14rpx;
   border-radius: 999rpx;
@@ -853,7 +853,7 @@ export default {
 }
 .u-sub {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 3rpx;
 }
 .u-right {
@@ -871,7 +871,7 @@ export default {
 }
 .u-stats {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .banned {
   background-color: #fcebeb;
@@ -1059,7 +1059,7 @@ export default {
 }
 .filter-text {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 600;
 }
 .filter-text-on {

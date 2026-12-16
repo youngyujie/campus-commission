@@ -718,7 +718,7 @@ export default {
 }
 .anon-pill {
   background-color: #f1f2f6;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .steps {
   display: flex;
@@ -777,7 +777,7 @@ export default {
 }
 .cancel-tip-text {
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .reject-tip {
   margin-top: 16rpx;
@@ -883,7 +883,7 @@ export default {
 }
 .reward-label {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .reward-num {
   font-size: 48rpx;
@@ -931,7 +931,7 @@ export default {
 .attach-title {
   display: block;
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-bottom: 12rpx;
 }
 .attach-item {
@@ -996,7 +996,7 @@ export default {
 }
 .p-sub {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 6rpx;
 }
 .p-credit {
@@ -1126,7 +1126,7 @@ export default {
 }
 .deliver-note {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 6rpx;
 }
 .deliver-size {
@@ -1206,7 +1206,7 @@ export default {
 }
 .act-icon-label {
   font-size: 18rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 4rpx;
 }
 .act-main {
@@ -1252,7 +1252,7 @@ export default {
 .sheet-hint {
   display: block;
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-bottom: 18rpx;
 }
 .dep-box {
@@ -1268,7 +1268,7 @@ export default {
 }
 .dep-key {
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .dep-val {
   font-size: 26rpx;
@@ -1327,6 +1327,6 @@ export default {
 }
 .pick-file-text {
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 </style>

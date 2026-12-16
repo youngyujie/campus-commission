@@ -247,7 +247,7 @@ export default {
   flex: 0 0 auto;
   text-align: center;
   font-size: 26rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 600;
   padding: 26rpx 20rpx 22rpx;
   border-bottom: 4rpx solid transparent;
@@ -310,7 +310,7 @@ export default {
 .work-desc {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.55;
   margin-top: 8rpx;
 }
@@ -335,7 +335,7 @@ export default {
 }
 .add-work-text {
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .reply {
   margin-top: 14rpx;

@@ -45,7 +45,7 @@ page,
   --card: #ffffff;
   --ink: #14161f;
   --ink-2: #4a4f63;
-  --ink-3: #8b90a3;
+  --ink-3: #6b7280;
   --ink-4: #b6bac9;
   --line: #edeff6;
 

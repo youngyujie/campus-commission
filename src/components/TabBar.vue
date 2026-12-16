@@ -112,7 +112,7 @@ export default {
   border: 2rpx solid rgba(237, 239, 246, 0.9);
   box-shadow: 0 16rpx 36rpx -12rpx rgba(20, 22, 31, 0.24), 0 4rpx 12rpx rgba(20, 22, 31, 0.05);
 }
-/* 选中胶囊：浅薄荷绿填充 + 细薄荷绿描边，300ms 柔和滑动 */
+/* 选中胶囊：浅主色填充 + 细主色描边，300ms 柔和滑动 */
 .tab-pill {
   position: absolute;
   left: 16rpx;
@@ -130,9 +130,9 @@ export default {
   top: 12rpx;
   bottom: 12rpx;
   border-radius: 999rpx;
-  background-color: #e8faf4;
-  border: 2rpx solid #86e0c9;
-  box-shadow: 0 4rpx 12rpx rgba(33, 199, 168, 0.14);
+  background-color: #eef1ff;
+  border: 2rpx solid rgba(76, 111, 255, 0.28);
+  box-shadow: 0 4rpx 12rpx rgba(76, 111, 255, 0.14);
 }
 .tabbar-safe {
   display: none;
@@ -167,7 +167,7 @@ export default {
   font-weight: 600;
 }
 .tab-active .tab-label {
-  color: #0f9d7f;
+  color: #4c6fff;
 }
 .tab-badge {
   position: absolute;

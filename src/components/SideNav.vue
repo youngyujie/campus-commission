@@ -188,7 +188,7 @@ export default {
 .sn-toggle-icon {
   font-size: 16px;
   line-height: 1;
-  color: #8b90a3;
+  color: #6b7280;
 }
 
 .sn-menu {
@@ -287,7 +287,7 @@ export default {
 }
 .sn-user-sub {
   font-size: 11px;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 2px;
 }
 .sn-admin {

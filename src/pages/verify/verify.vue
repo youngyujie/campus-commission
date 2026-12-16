@@ -309,7 +309,7 @@ export default {
   letter-spacing: 1px;
 }
 .locked-btn-dim .locked-btn-text {
-  color: #8b90a3;
+  color: #6b7280;
 }
 .form-title {
   font-size: 16px;
@@ -319,7 +319,7 @@ export default {
 .form-sub {
   display: block;
   font-size: 11.5px;
-  color: #8B90A3;
+  color: #6b7280;
   margin-top: 6px;
   margin-bottom: 14px;
   line-height: 1.6;
@@ -431,7 +431,7 @@ export default {
 }
 .agree-text {
   font-size: 11px;
-  color: #8B90A3;
+  color: #6b7280;
   line-height: 1.6;
   text-align: center;
   display: block;

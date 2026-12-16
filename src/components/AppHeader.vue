@@ -102,7 +102,7 @@ export default {
 }
 .hdr-sub {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 2rpx;
 }
 .hdr-right {

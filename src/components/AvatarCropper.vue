@@ -328,7 +328,7 @@ export default {
 }
 .crop-sub {
   font-size: 11.5px;
-  color: #8B90A3;
+  color: #6b7280;
   margin-top: 4px;
   margin-bottom: 12px;
 }

@@ -252,7 +252,7 @@ export default {
 .section-label {
   display: block;
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin: 0 6rpx 16rpx;
 }
 .tcard {
@@ -322,7 +322,7 @@ export default {
 .tcard-desc {
   display: block;
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 6rpx;
 }
 .tcard-path {

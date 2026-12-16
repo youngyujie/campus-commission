@@ -283,7 +283,7 @@ export default {
 }
 .room-sub {
   font-size: 19rpx;
-  color: #8b90a3;
+  color: #6b7280;
   text-align: center;
   margin-top: 2rpx;
 }
@@ -510,7 +510,7 @@ export default {
 }
 .locked-text {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .locked-btn {
   margin-top: 18rpx;

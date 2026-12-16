@@ -360,7 +360,7 @@ export default {
 }
 .tab {
   font-size: 28rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 700;
   padding: 26rpx 30rpx 22rpx;
   border-bottom: 4rpx solid transparent;
@@ -419,7 +419,7 @@ export default {
 .conv-last {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 4rpx;
 }
 .notice-head {
@@ -469,7 +469,7 @@ export default {
 .notice-body {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.5;
   margin-top: 6rpx;
 }
@@ -547,7 +547,7 @@ export default {
 .group-title {
   display: block;
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-bottom: 14rpx;
   padding-left: 4rpx;
 }
@@ -563,7 +563,7 @@ export default {
 }
 .fr-sub {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 4rpx;
 }
 .fr-btn {
@@ -637,7 +637,7 @@ export default {
 }
 .ucard-sub {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 6rpx;
 }
 .ucard-phone {

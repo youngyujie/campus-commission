@@ -887,8 +887,42 @@ export default {
 
 /* 窄屏：统计卡两列 */
 @media screen and (max-width: 899px) {
+  /* 统计卡压成单行数据条：首屏省出约 110px，任务列表能直接露出两张卡 */
+  .stats-wrap {
+    margin-top: 16rpx;
+  }
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 14rpx 0;
+    background-color: #ffffff;
+    border: 2rpx solid #e2e8f0;
+    border-radius: 20rpx;
+    box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
+  }
+  .stat-card {
+    padding: 0 6rpx;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    text-align: center;
+  }
+  .stat-card + .stat-card {
+    border-left: 2rpx solid #eef2f7;
+  }
+  .stat-num {
+    font-size: 30rpx;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .stat-num-dim {
+    font-size: 22rpx;
+  }
+  .stat-label {
+    margin-top: 2rpx;
+    font-size: 19rpx;
+    color: #6b7280;
   }
   .hero-title {
     font-size: 38rpx;

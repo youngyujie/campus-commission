@@ -166,7 +166,7 @@ export default {
 .ann-body {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.6;
   margin-top: 8rpx;
 }
@@ -235,7 +235,7 @@ export default {
 .faq-a {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.65;
   margin-top: 12rpx;
 }

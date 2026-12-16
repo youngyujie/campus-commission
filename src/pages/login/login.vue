@@ -711,7 +711,7 @@ export default {
 .card-sub {
   display: block;
   font-size: 12.5px;
-  color: #8B90A3;
+  color: #6b7280;
   text-align: center;
   margin-top: 10px;
   line-height: 1.6;
@@ -748,7 +748,7 @@ export default {
 .inline-switch {
   display: block;
   font-size: 12.5px;
-  color: #8B90A3;
+  color: #6b7280;
   margin-top: 12px;
   text-align: right;
 }
@@ -788,7 +788,7 @@ export default {
 }
 .switch-hint {
   font-size: 13px;
-  color: #8B90A3;
+  color: #6b7280;
 }
 .switch-link {
   font-size: 13px;
@@ -905,7 +905,7 @@ export default {
 .keygate-desc {
   display: block;
   font-size: 12.5px;
-  color: #8B90A3;
+  color: #6b7280;
   line-height: 1.7;
   margin-top: 10px;
   text-align: center;
@@ -962,7 +962,7 @@ export default {
 }
 .local-title {
   font-size: 12px;
-  color: #8B90A3;
+  color: #6b7280;
 }
 .local-toggle {
   font-size: 12px;
@@ -1000,13 +1000,13 @@ export default {
 }
 .local-phone {
   font-size: 12px;
-  color: #8B90A3;
+  color: #6b7280;
   font-family: Menlo, Consolas, monospace;
 }
 .local-tip {
   display: block;
   font-size: 11px;
-  color: #8B90A3;
+  color: #6b7280;
   line-height: 1.6;
   margin-top: 8px;
   padding-top: 8px;
@@ -1023,7 +1023,7 @@ export default {
 }
 .demo-title {
   font-size: 12px;
-  color: #8B90A3;
+  color: #6b7280;
   margin-bottom: 10px;
 }
 .demo-list {
@@ -1146,7 +1146,7 @@ export default {
   display: block;
   text-align: right;
   font-size: 12.5px;
-  color: #8B90A3;
+  color: #6b7280;
   margin-top: 12px;
 }
 .m-err {
@@ -1185,7 +1185,7 @@ export default {
 }
 .m-agree-text {
   font-size: 12px;
-  color: #8B90A3;
+  color: #6b7280;
 }
 .m-agree-link {
   color: #4C6FFF;
@@ -1233,7 +1233,7 @@ export default {
 }
 .m-switch-hint {
   font-size: 13px;
-  color: #8B90A3;
+  color: #6b7280;
 }
 .m-switch-link {
   font-size: 13px;
@@ -1249,7 +1249,7 @@ export default {
 }
 .m-demo-title {
   font-size: 11.5px;
-  color: #8B90A3;
+  color: #6b7280;
   margin-bottom: 10px;
 }
 .m-demo-list {
@@ -1331,7 +1331,7 @@ export default {
 .reset-sub {
   display: block;
   font-size: 12px;
-  color: #8b90a3;
+  color: #6b7280;
   margin: 6px 0 16px;
 }
 .reset-field {

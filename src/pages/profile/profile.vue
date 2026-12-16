@@ -575,7 +575,7 @@ export default {
 }
 .tab {
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 600;
   padding: 12rpx 18rpx;
   border-radius: 999rpx;
@@ -644,7 +644,7 @@ export default {
 .work-desc {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.55;
   margin-top: 8rpx;
 }
@@ -705,7 +705,7 @@ export default {
 }
 .w-label {
   font-size: 19rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 8rpx;
 }
 .ledger {
@@ -714,7 +714,7 @@ export default {
 .ledger-title {
   display: block;
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-bottom: 8rpx;
 }
 .lg {

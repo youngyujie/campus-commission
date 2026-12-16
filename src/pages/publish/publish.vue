@@ -638,7 +638,7 @@ export default {
 }
 .tpl-hint {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .tpl-scroll {
   width: 100%;
@@ -715,7 +715,7 @@ export default {
 }
 .cat-tip-text {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.5;
 }
 .textarea {
@@ -755,7 +755,7 @@ export default {
 }
 .quick {
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   background-color: #f5f6fa;
   padding: 8rpx 16rpx;
   border-radius: 999rpx;
@@ -808,7 +808,7 @@ export default {
 }
 .bd-text {
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 600;
 }
 .bd-text-on {
@@ -874,7 +874,7 @@ export default {
 }
 .att-add-text {
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .rule-tip {
   background-color: #fff8ee;

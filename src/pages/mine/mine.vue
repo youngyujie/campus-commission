@@ -1006,7 +1006,7 @@ export default {
 }
 .switch-sub {
   font-size: 21rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 6rpx;
   line-height: 1.45;
 }
@@ -1064,7 +1064,7 @@ export default {
 .info-value {
   flex: 1;
   font-size: 25rpx;
-  color: #8b90a3;
+  color: #6b7280;
   text-align: right;
   margin-right: 10rpx;
 }
@@ -1177,7 +1177,7 @@ export default {
 }
 .tab {
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
   font-weight: 600;
   padding: 12rpx 18rpx;
   border-radius: 999rpx;
@@ -1240,7 +1240,7 @@ export default {
 .work-desc {
   display: block;
   font-size: 23rpx;
-  color: #8b90a3;
+  color: #6b7280;
   line-height: 1.55;
   margin-top: 8rpx;
 }
@@ -1264,7 +1264,7 @@ export default {
 }
 .add-work-text {
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .reply {
   margin-top: 14rpx;
@@ -1476,7 +1476,7 @@ export default {
 }
 .dep-label {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-left: 10rpx;
 }
 .dep-tip {
@@ -1542,7 +1542,7 @@ export default {
 .hist-sub {
   display: block;
   font-size: 11.5px;
-  color: #8B90A3;
+  color: #6b7280;
   text-align: center;
   margin-top: 6px;
   margin-bottom: 14px;
@@ -1569,7 +1569,7 @@ export default {
 .hist-empty-text {
   display: block;
   font-size: 12.5px;
-  color: #8B90A3;
+  color: #6b7280;
   text-align: center;
   line-height: 1.7;
 }

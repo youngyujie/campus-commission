@@ -154,7 +154,7 @@ export default {
 .tip {
   display: block;
   font-size: 25rpx;
-  color: #8b90a3;
+  color: #6b7280;
 }
 .task-line {
   display: flex;
@@ -198,7 +198,7 @@ export default {
   display: block;
   text-align: center;
   font-size: 24rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 10rpx;
 }
 .tags {

@@ -267,7 +267,7 @@ export default {
 }
 .w-label {
   font-size: 19rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-top: 8rpx;
 }
 .ledger {
@@ -276,7 +276,7 @@ export default {
 .ledger-title {
   display: block;
   font-size: 22rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-bottom: 8rpx;
 }
 .lg {
@@ -355,7 +355,7 @@ export default {
 }
 .dep-label {
   font-size: 20rpx;
-  color: #8b90a3;
+  color: #6b7280;
   margin-left: 10rpx;
 }
 .dep-tip {
