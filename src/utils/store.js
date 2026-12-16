@@ -1189,7 +1189,7 @@ export function depositOf(user) {
 }
 
 // 底层支付流水记录：可指定 userId（返还/扣罚时对象可能不是当前登录者）
-function recordPaymentFor(userId, { taskId, type, amount, channel } = {}) {
+function recordPaymentFor(userId, { taskId, type, amount, channel, note } = {}) {
   const s = init()
   const n = Number(amount)
   if (!(n > 0) || !userId) return null
@@ -1201,6 +1201,7 @@ function recordPaymentFor(userId, { taskId, type, amount, channel } = {}) {
     amount: n,
     channel: channel || 'mock',
     status: 'paid',
+    note: note || '',
     outTradeNo: 'LOCAL' + Date.now() + s.seq + Math.floor(Math.random() * 1000),
     createdAt: Date.now(),
     settledAt: Date.now()
@@ -1212,12 +1213,12 @@ function recordPaymentFor(userId, { taskId, type, amount, channel } = {}) {
 
 // 支付单（本地演示模式）：mock 渠道立即成功。
 // 远端模式下支付单由服务端 /api/pay/create 生成并下发，客户端通用同步无权写这个集合。
-export function recordPaymentLocal({ taskId, type, amount, channel } = {}) {
+export function recordPaymentLocal({ taskId, type, amount, channel, note } = {}) {
   const me = currentUser()
   if (!me) return { ok: false, msg: '请先登录' }
   const n = Number(amount)
   if (!(n > 0)) return { ok: false, msg: '支付金额无效' }
-  const pay = recordPaymentFor(me.id, { taskId, type, amount: n, channel })
+  const pay = recordPaymentFor(me.id, { taskId, type, amount: n, channel, note })
   persist()
   return { ok: true, payment: pay }
 }
@@ -1300,7 +1301,7 @@ export function takeTask(id) {
 
   // 冻结押金（资金流水：deposit 类型，对应这笔订单）
   me.deposit = have - required
-  recordPaymentFor(me.id, { taskId: t.id, type: 'deposit', amount: required })
+  recordPaymentFor(me.id, { taskId: t.id, type: 'deposit', amount: required, note: '接单冻结押金' })
   t.assigneeId = me.id
   t.status = 'assigned'
   t.deposit = required
@@ -1386,7 +1387,7 @@ export function acceptDeliverable(id) {
   // 退还服务商押金（资金流水：release 类型）
   if (assignee && t.deposit && !t.depositReturned) {
     assignee.deposit = (Number(assignee.deposit) || 0) + Number(t.deposit)
-    recordPaymentFor(assignee.id, { taskId: t.id, type: 'release', amount: t.deposit })
+    recordPaymentFor(assignee.id, { taskId: t.id, type: 'release', amount: t.deposit, note: '验收通过 · 押金返还' })
     t.depositReturned = true
   }
 
@@ -1940,8 +1941,8 @@ export function resolveDispute(id, { action, reply }) {
         const penalty = Math.max(10, Math.round(frozen * 0.5))
         const back = Math.max(0, frozen - penalty)
         target.deposit = (Number(target.deposit) || 0) + back
-        recordPaymentFor(target.id, { taskId: t.id, type: 'penalty', amount: penalty })
-        if (back > 0) recordPaymentFor(target.id, { taskId: t.id, type: 'release', amount: back })
+        recordPaymentFor(target.id, { taskId: t.id, type: 'penalty', amount: penalty, note: '申诉成立 · 押金扣罚' })
+        if (back > 0) recordPaymentFor(target.id, { taskId: t.id, type: 'release', amount: back, note: '扣罚后剩余返还' })
         t.depositReturned = true
         t.depositPenalty = penalty
         d.penalty = penalty

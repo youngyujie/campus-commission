@@ -47,7 +47,13 @@ export async function pay({ userId, taskId, type, amount, channel } = {}) {
   }
 
   // 本地：记一张 mock 支付单
-  const r = recordPaymentLocal({ taskId, type, amount: n, channel: channel || 'mock' })
+  const noteMap = {
+    deposit: '缴纳押金', release: '押金返还', refund: '押金退款', penalty: '押金扣罚'
+  }
+  const r = recordPaymentLocal({
+    taskId, type, amount: n, channel: channel || 'mock',
+    note: noteMap[String(type || 'deposit')] || '支付'
+  })
   if (!r.ok) return { ok: false, msg: r.msg, mode: 'local' }
   return { ok: true, msg: '模拟支付成功', payment: r.payment, mode: 'local' }
 }
