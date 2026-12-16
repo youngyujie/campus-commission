@@ -39,7 +39,7 @@
             :style="form.category === c.key ? { backgroundColor: c.color, borderColor: c.color } : {}"
             @tap="pickCategory(c.key)"
           >
-            <text class="cat-emoji">{{ c.emoji }}</text>
+            <CatIcon class="cat-emoji" :cat="c.key" :size="28" />
             <text class="cat-name">{{ c.name }}</text>
           </view>
         </view>
@@ -233,6 +233,7 @@
 import AppHeader from '../../components/AppHeader.vue'
 import SideNav from '../../components/SideNav.vue'
 import TabBar from '../../components/TabBar.vue'
+import CatIcon from '../../components/CatIcon.vue'
 import {
   BUILDINGS,
   BUDGET_MAX,
@@ -317,7 +318,7 @@ const TEMPLATES = [
 ]
 
 export default {
-  components: { AppHeader, SideNav, TabBar },
+  components: { AppHeader, SideNav, TabBar, CatIcon },
   data() {
     const now = new Date()
     const later = new Date(now.getTime() + 3 * 3600 * 1000)
@@ -712,8 +713,11 @@ export default {
   box-shadow: 0 8rpx 20rpx rgba(76, 111, 255, 0.2);
 }
 .cat-emoji {
-  font-size: 24rpx;
+  color: #4a4f63;
   margin-right: 8rpx;
+}
+.cat-on .cat-emoji {
+  color: #ffffff;
 }
 .cat-name {
   font-size: 25rpx;

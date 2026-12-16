@@ -72,16 +72,29 @@
 
     <!-- 分类分区：滚动时联动顶栏指示条 -->
     <view class="list">
+      <view class="list-main">
+        <!-- 骨架屏：首次进入且还没有数据时占位，避免白屏一闪 -->
+        <view v-if="loading && !totalTasks" class="sk-list">
+          <view v-for="n in 3" :key="'sk' + n" class="sk-card">
+            <view class="sk-line sk-w55"></view>
+            <view class="sk-line sk-w35"></view>
+            <view class="sk-foot">
+              <view class="sk-line sk-w20 sk-h36"></view>
+              <view class="sk-pill"></view>
+            </view>
+          </view>
+        </view>
       <view v-for="sec in sections" :key="sec.key" class="cat-section">
         <view class="section-head">
-          <text class="section-title">{{ sec.emoji }} {{ sec.name }}</text>
+          <CatIcon class="sec-ico" :cat="sec.key" :size="34" />
+          <text class="section-title">{{ sec.name }}</text>
           <text class="section-count">{{ sec.tasks.length }} 条</text>
         </view>
 
         <!-- 桌面端：扁平行（悬停上浮） -->
         <view v-if="isDesktop" class="rows">
           <view v-for="t in sec.tasks" :key="t.id" class="row" @tap="openTask(t)">
-            <text class="row-ico">{{ t.cat.emoji }}</text>
+            <view class="row-ico"><CatIcon :cat="t.cat.key" :size="34" /></view>
             <view class="row-main">
               <text class="row-title">{{ t.title }}</text>
               <view class="row-meta">
@@ -126,6 +139,49 @@
         action-text="去发布委托"
         @action="goPublish"
       />
+      </view>
+
+      <!-- 桌面端右侧信息栏：≥1280px 才出现，把右侧留白变成信息 -->
+      <view v-if="isDesktop" class="list-aside">
+        <view v-if="announcement" class="aside-card">
+          <view class="aside-head">
+            <text class="aside-title">平台公告</text>
+            <text class="aside-more" @tap="goRules">全部 ›</text>
+          </view>
+          <text class="aside-ann-title">{{ announcement.title }}</text>
+          <text class="aside-ann-body">{{ announcement.body }}</text>
+        </view>
+
+        <view class="aside-card">
+          <view class="aside-head">
+            <text class="aside-title">分类速览</text>
+            <text class="aside-more">{{ totalTasks }} 条在挂</text>
+          </view>
+          <view v-for="sec in sections" :key="'a' + sec.key" class="aside-cat" @tap="scrollToCat(sec.key)">
+            <CatIcon class="aside-cat-ico" :cat="sec.key" :size="28" />
+            <text class="aside-cat-name">{{ sec.name }}</text>
+            <text class="aside-cat-count">{{ sec.tasks.length }}</text>
+          </view>
+        </view>
+
+        <view class="aside-card">
+          <view class="aside-head">
+            <text class="aside-title">快捷入口</text>
+          </view>
+          <view class="aside-link" @tap="goPublish">
+            <text class="aside-link-text">发布委托</text>
+            <text class="aside-link-arrow">›</text>
+          </view>
+          <view class="aside-link" @tap="goPage('/pages/orders/orders')">
+            <text class="aside-link-text">我的订单</text>
+            <text class="aside-link-arrow">›</text>
+          </view>
+          <view class="aside-link" @tap="goPage('/pages/wallet/wallet')">
+            <text class="aside-link-text">我的钱包</text>
+            <text class="aside-link-arrow">›</text>
+          </view>
+        </view>
+      </view>
     </view>
 
     <SideNav v-if="isDesktop" active="hall" :unread="unread" />
@@ -137,6 +193,7 @@
 import TabBar from '../../components/TabBar.vue'
 import SideNav from '../../components/SideNav.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import CatIcon from '../../components/CatIcon.vue'
 import Avatar from '../../components/Avatar.vue'
 import { isDesktopNow } from '../../utils/device.js'
 import { pullState } from '../../utils/sync.js'
@@ -152,10 +209,11 @@ import {
 } from '../../utils/store.js'
 
 export default {
-  components: { TabBar, SideNav, EmptyState, Avatar },
+  components: { TabBar, SideNav, EmptyState, Avatar, CatIcon },
   data() {
     return {
       statusBarHeight: 0,
+      loading: false,
       isDesktop: false,
       scrolled: false,
       categories: [],
@@ -257,6 +315,14 @@ export default {
     if (!guardLogin()) return
     this.categories = listCategories()
     this.refreshUnread()
+    // 还没有任何数据时先给骨架屏，数据到位或超时后收起
+    if (!this.totalTasks) {
+      this.loading = true
+      clearTimeout(this._skTimer)
+      this._skTimer = setTimeout(() => {
+        this.loading = false
+      }, 600)
+    }
     this.$nextTick(() => setTimeout(() => this.measure(), 120))
   },
   // 下拉刷新：无论成功失败都要 stopPullDownRefresh，否则会一直转圈
@@ -402,6 +468,10 @@ export default {
     goMine() {
       if (!this.isTap()) return
       uni.reLaunch({ url: '/pages/mine/mine' })
+    },
+    goPage(url) {
+      if (!this.isTap()) return
+      uni.navigateTo({ url })
     },
     goRules() {
       if (!this.isTap()) return
@@ -716,8 +786,12 @@ export default {
 .section-head {
   display: flex;
   flex-direction: row;
-  align-items: baseline;
+  align-items: center;
   margin-bottom: 10rpx;
+}
+.sec-ico {
+  color: #4c6fff;
+  margin-right: 10rpx;
 }
 .section-title {
   font-size: 30rpx;
@@ -771,9 +845,11 @@ export default {
   width: 64rpx;
   height: 64rpx;
   border-radius: 18rpx;
-  background-color: #f1f5f9;
-  text-align: center;
-  line-height: 64rpx;
+  background-color: #eef1ff;
+  color: #4c6fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 30rpx;
   margin-right: 18rpx;
   flex: none;
@@ -902,6 +978,150 @@ export default {
   font-size: 24rpx;
   font-weight: 700;
   color: #4c6fff;
+}
+
+/* ============ 骨架屏 ============ */
+.sk-card {
+  background-color: #ffffff;
+  border: 2rpx solid rgba(226, 232, 240, 0.9);
+  border-radius: 24rpx;
+  padding: 24rpx 26rpx;
+  margin-bottom: 24rpx;
+}
+.sk-line,
+.sk-pill {
+  background: linear-gradient(90deg, #eef1f6 25%, #f7f9fd 37%, #eef1f6 63%);
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.3s ease infinite;
+}
+.sk-line {
+  height: 26rpx;
+  border-radius: 8rpx;
+  margin-bottom: 14rpx;
+}
+.sk-w55 { width: 55%; }
+.sk-w35 { width: 35%; }
+.sk-w20 { width: 20%; }
+.sk-h36 { height: 36rpx; margin-bottom: 0; }
+.sk-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #f1f5f9;
+}
+.sk-pill {
+  width: 104rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+}
+@keyframes sk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ============ 桌面端右侧信息栏 ============ */
+.list-main {
+  min-width: 0;
+}
+.list-aside {
+  display: none;
+}
+.aside-card {
+  background-color: #ffffff;
+  border: 2rpx solid #e6ebf5;
+  border-radius: 20rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+.aside-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+.aside-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+.aside-more {
+  font-size: 22rpx;
+  color: #4c6fff;
+}
+.aside-ann-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.55;
+}
+.aside-ann-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 22rpx;
+  color: #6b7280;
+  line-height: 1.65;
+  margin-top: 8rpx;
+}
+.aside-cat,
+.aside-link {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 14rpx 4rpx;
+  border-radius: 12rpx;
+}
+.aside-cat:active,
+.aside-link:active {
+  background-color: #f5f7fc;
+}
+.aside-cat + .aside-cat,
+.aside-link + .aside-link {
+  border-top: 2rpx solid #f1f5f9;
+}
+.aside-cat-ico {
+  color: #4c6fff;
+  margin-right: 12rpx;
+}
+.aside-cat-name {
+  font-size: 24rpx;
+  color: #334155;
+}
+.aside-cat-count {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #6b7280;
+  background-color: #f1f5f9;
+  border-radius: 999rpx;
+  padding: 2rpx 14rpx;
+}
+.aside-link-text {
+  font-size: 24rpx;
+  color: #334155;
+}
+.aside-link-arrow {
+  margin-left: auto;
+  font-size: 26rpx;
+  color: #b6bac9;
+}
+@media screen and (min-width: 1280px) {
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .list-aside {
+    display: block;
+    position: sticky;
+    top: 88px;
+  }
 }
 
 /* 窄屏：统计卡两列 */
