@@ -46,30 +46,165 @@
           <text v-if="!wallet.records.length" class="lg-empty">还没有收入记录，接一单试试</text>
         </view>
       </view>
+
+      <!-- 押金：余额 / 缴纳 / 流水 -->
+      <view class="card">
+        <view class="row between">
+          <text class="section-title mb-0">接单押金</text>
+          <text class="wallet-hint">50 - 200 元 · 验收后返还</text>
+        </view>
+        <view class="row between mt-16">
+          <view class="row">
+            <text class="dep-num">¥{{ deposit }}</text>
+            <text class="dep-label">可用押金</text>
+          </view>
+          <view class="mini-btn mini-soft" @tap="openRecharge">
+            <text class="mini-btn-text blue">缴纳押金</text>
+          </view>
+        </view>
+        <text class="dep-tip">接单需缴纳不低于订单报酬的押金；押金不足 50 元时需先补交</text>
+
+        <view class="ledger">
+          <text class="ledger-title">押金流水（{{ payFlow.length }} 笔）</text>
+          <view v-for="p in shownFlow" :key="p.id" class="lg">
+            <view class="lg-icon" :class="flowClass(p)">
+              <text class="lg-icon-text">{{ flowIcon(p) }}</text>
+            </view>
+            <view class="col flex1">
+              <text class="lg-title ellipsis">{{ flowLabel(p) }}</text>
+              <text class="lg-time">{{ p.dateLabel }} · {{ p.channelLabel }}</text>
+            </view>
+            <text class="lg-amt" :class="flowClass(p)">
+              {{ flowSign(p) }}{{ p.amount }}
+            </text>
+          </view>
+          <view v-if="payFlow.length > 5" class="lg-more" @tap="showAllFlow = !showAllFlow">
+            <text class="lg-more-text">
+              {{ showAllFlow ? '收起' : '查看全部 ' + payFlow.length + ' 笔' }}
+            </text>
+          </view>
+          <text v-if="!payFlow.length" class="lg-empty">暂无押金流水，缴纳后这里会显示</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 缴纳押金弹窗 -->
+    <view v-if="showRecharge" class="mask" @tap="showRecharge = false">
+      <view class="sheet pop" @tap.stop>
+        <text class="sheet-title">缴纳押金</text>
+        <text class="sheet-hint">演示环境使用模拟支付，不产生真实扣款</text>
+        <text class="label">缴纳金额（元）</text>
+        <input v-model="rechargeAmount" class="input" type="digit" placeholder="50" placeholder-class="ph" />
+        <view class="quick-row">
+          <text v-for="q in quickDeposit" :key="q" class="quick-chip" @tap="rechargeAmount = String(q)">{{ q }}</text>
+        </view>
+        <view class="row mt-32">
+          <view class="btn btn-ghost flex1 mr-16" @tap="showRecharge = false">
+            <text class="btn-text-dark">取消</text>
+          </view>
+          <view class="btn btn-primary flex1" @tap="doRecharge">
+            <text class="btn-text-white">确认缴纳</text>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </template>
 
 <script>
 import AppHeader from '../../components/AppHeader.vue'
-import { currentUser, guardLogin, walletOf } from '../../utils/store.js'
+import {
+  currentUser, guardLogin, walletOf, depositOf, paymentsOf, dateLabel, rechargeDeposit, dataTick
+} from '../../utils/store.js'
+import { pay } from '../../utils/pay.js'
 
 export default {
   components: { AppHeader },
   data() {
     return {
-      showAllLedger: false
+      showAllLedger: false,
+      showAllFlow: false,
+      showRecharge: false,
+      rechargeAmount: '50',
+      quickDeposit: [50, 100, 200]
     }
   },
   computed: {
     me() {
-      return currentUser()
+      // 依赖 dataTick：缴纳押金改的是同一对象引用，不读一下 ref Vue 不会重算
+      dataTick.value
+      const u = currentUser()
+      return u ? { ...u } : null
     },
     wallet() {
       return walletOf(this.me ? this.me.id : '')
     },
     shownRecords() {
       return this.showAllLedger ? this.wallet.records : this.wallet.records.slice(0, 5)
+    },
+    deposit() {
+      return depositOf(this.me)
+    },
+    // 押金流水：缴纳/冻结/返还/扣罚/退款，都来自支付单
+    payFlow() {
+      dataTick.value
+      const uid = this.me ? this.me.id : ''
+      return paymentsOf(uid).map((p) => {
+        const labelMap = {
+          deposit: '缴纳押金', release: '押金返还', refund: '押金退款', penalty: '押金扣罚'
+        }
+        const channelMap = { mock: '模拟支付', wechat: '微信支付', campus: '校园卡' }
+        return Object.assign({}, p, {
+          dateLabel: dateLabel(p.createdAt),
+          channelLabel: channelMap[p.channel] || p.channel || '支付',
+          baseLabel: p.note || labelMap[p.type] || '押金'
+        })
+      })
+    },
+    shownFlow() {
+      return this.showAllFlow ? this.payFlow : this.payFlow.slice(0, 5)
+    }
+  },
+  methods: {
+    // 缴纳/返还为进账（绿），冻结/扣罚为出账（橙）
+    flowClass(p) {
+      return p.type === 'deposit' || p.type === 'release' || p.type === 'refund' ? 'lg-in' : 'lg-out'
+    },
+    flowIcon(p) {
+      return this.flowClass(p) === 'lg-in' ? '↓' : '↑'
+    },
+    flowSign(p) {
+      return this.flowClass(p) === 'lg-in' ? '+' : '-'
+    },
+    flowLabel(p) {
+      return p.baseLabel
+    },
+    openRecharge() {
+      this.rechargeAmount = '50'
+      this.showRecharge = true
+    },
+    async doRecharge() {
+      const amt = Number(this.rechargeAmount)
+      if (!(amt > 0)) {
+        uni.showToast({ title: '请输入有效金额', icon: 'none' })
+        return
+      }
+      const me = this.me
+      uni.showLoading({ title: '支付处理中…' })
+      // 先走支付网关留资金流水，成功后再记押金账（本地演示与远端都兼容）
+      const pr = await pay({ userId: me ? me.id : '', type: 'deposit', amount: amt })
+      uni.hideLoading()
+      if (!pr.ok) {
+        uni.showToast({ title: pr.msg, icon: 'none' })
+        return
+      }
+      const r = rechargeDeposit(amt)
+      if (!r.ok) {
+        uni.showToast({ title: r.msg, icon: 'none' })
+        return
+      }
+      this.showRecharge = false
+      uni.showToast({ title: r.msg, icon: 'none' })
     }
   },
   onLoad() {
@@ -206,5 +341,126 @@ export default {
   font-size: 22rpx;
   color: #b6bac9;
   padding: 20rpx 0;
+}
+
+/* ---- 押金卡片 ---- */
+.mt-16 {
+  margin-top: 16rpx;
+}
+.dep-num {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #4c6fff;
+  letter-spacing: -1rpx;
+}
+.dep-label {
+  font-size: 20rpx;
+  color: #8b90a3;
+  margin-left: 10rpx;
+}
+.dep-tip {
+  display: block;
+  font-size: 20rpx;
+  color: #b6bac9;
+  margin-top: 14rpx;
+  line-height: 1.5;
+}
+.mini-btn {
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+.mini-soft {
+  background-color: #eef1ff;
+}
+.mini-btn-text {
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.mini-btn-text.blue {
+  color: #4c6fff;
+}
+
+/* ---- 缴纳弹窗 ---- */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(20, 22, 31, 0.45);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet {
+  width: 100%;
+  background-color: #ffffff;
+  border-top-left-radius: 32rpx;
+  border-top-right-radius: 32rpx;
+  padding: 36rpx 32rpx;
+  padding-bottom: calc(36rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.sheet-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #14161f;
+  margin-bottom: 12rpx;
+}
+.sheet-hint {
+  display: block;
+  font-size: 21rpx;
+  color: #b6bac9;
+  margin-bottom: 24rpx;
+}
+.label {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #14161f;
+  margin-bottom: 12rpx;
+}
+.input {
+  height: 84rpx;
+  line-height: 84rpx;
+  background-color: #f7f8fc;
+  border-radius: 16rpx;
+  padding: 0 22rpx;
+  font-size: 27rpx;
+  color: #14161f;
+  box-sizing: border-box;
+}
+.ph {
+  color: #b6bac9;
+  font-size: 25rpx;
+}
+.btn-text-dark {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #4a4f63;
+}
+.btn-text-white {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+.quick-row {
+  display: flex;
+  flex-direction: row;
+  margin-top: 14rpx;
+}
+.quick-chip {
+  font-size: 23rpx;
+  color: #4c6fff;
+  background-color: #eef1ff;
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  margin-right: 12rpx;
 }
 </style>
