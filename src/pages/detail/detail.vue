@@ -261,6 +261,13 @@
       </view>
     </view>
 
+    <!-- 撤销 Snackbar：取消订单后 5 秒内可恢复 -->
+    <view v-if="undo" class="undo-bar">
+      <text class="undo-text">订单已取消，扣除 2 信誉分</text>
+      <text class="undo-btn" @tap="doUndo">撤销</text>
+      <view class="undo-track"><view class="undo-fill"></view></view>
+    </view>
+
     <!-- 押金弹层 -->
     <view v-if="sheet === 'deposit'" class="mask" @tap="closeSheet">
       <view class="sheet pop" @tap.stop>
@@ -280,14 +287,24 @@
           </view>
         </view>
         <text class="dep-hint">押金在验收通过后全额返还；被客诉且申诉成立会按情节扣除</text>
+        <view class="dep-quick">
+          <text class="dep-quick-label">快捷补交</text>
+          <view
+            v-for="q in quickAmounts"
+            :key="q"
+            class="dep-chip"
+            :class="{ 'dep-chip-on': depAmount === String(q) }"
+            @tap="depAmount = String(q)"
+          >¥{{ q }}</view>
+        </view>
         <text class="label mt-24">缴纳金额</text>
         <input v-model="depAmount" class="input" type="digit" :placeholder="String(dep.shortage)" placeholder-class="ph" />
         <view class="row mt-32">
           <view class="btn btn-ghost flex1 mr-16" @tap="closeSheet">
             <text class="btn-small-text">取消</text>
           </view>
-          <view class="btn btn-primary flex1" @tap="payDeposit">
-            <text class="act-main-text">缴纳并接单</text>
+          <view class="btn btn-primary flex1" :class="{ 'btn-disabled': paying }" @tap="payDeposit">
+            <text class="act-main-text">{{ paying ? '支付处理中…' : '缴纳并接单' }}</text>
           </view>
         </view>
       </view>
@@ -340,7 +357,7 @@ import Avatar from '../../components/Avatar.vue'
 import { STEPS, creditLevel, tint } from '../../utils/constants.js'
 import { pickFiles, formatSize } from '../../utils/file.js'
 import { pay } from '../../utils/pay.js'
-import { toastSuccess, toastError, haptic } from '../../utils/feedback.js'
+import { toastSuccess, toastError, toastInfo, haptic } from '../../utils/feedback.js'
 import {
   getTask,
   currentUser,
@@ -351,6 +368,7 @@ import {
   submitDeliverable,
   acceptDeliverable,
   cancelTask,
+  restoreTask,
   reviewsOfTask,
   hasReviewed,
   isFavoriteTask,
@@ -382,10 +400,19 @@ export default {
       dep: { required: 0, have: 0, shortage: 0 },
       depAmount: '',
       justTaken: false,
+      undo: null,
+      paying: false,
       tick: 0
     }
   },
   computed: {
+    quickAmounts() {
+      const need = Number(this.dep && this.dep.shortage) || 0
+      const set = []
+      if (need > 0) set.push(need)
+      ;[50, 100, 200].forEach((n) => { if (n !== need && set.indexOf(n) < 0) set.push(n) })
+      return set.slice(0, 3)
+    },
     task() {
       return this.tick >= 0 ? getTask(this.id) : null
     },
@@ -600,8 +627,12 @@ export default {
           success: (res) => {
             if (!res.confirm) return
             const r = cancelTask(this.id)
-            if (r.ok) toastSuccess(r.msg)
-            else toastError(r.msg)
+            if (r.ok) {
+              toastSuccess(r.msg)
+              this.undo = { id: this.id, snapshot: r.snapshot }
+              clearTimeout(this._undoTimer)
+              this._undoTimer = setTimeout(() => { this.undo = null }, 5000)
+            } else toastError(r.msg)
             this.refresh()
           }
         })
@@ -630,33 +661,46 @@ export default {
       }
     },
     async payDeposit() {
+      if (this.paying) return
       const amt = Number(this.depAmount) || 0
       if (amt <= 0) {
-        uni.showToast({ title: '请输入缴纳金额', icon: 'none' })
+        toastInfo('请输入缴纳金额')
         return
       }
+      this.paying = true
       const me = currentUser()
-      uni.showLoading({ title: '支付处理中…' })
       // 带 taskId，服务端按订单预算重算应缴押金并留支付流水（金额以服务端为准）
       const pr = await pay({ userId: me ? me.id : '', taskId: this.id, type: 'deposit', amount: amt })
-      uni.hideLoading()
       if (!pr.ok) {
-        uni.showToast({ title: pr.msg, icon: 'none' })
+        this.paying = false
+        toastError(pr.msg)
         return
       }
       const r = rechargeDeposit(amt)
       if (!r.ok) {
-        uni.showToast({ title: r.msg, icon: 'none' })
+        this.paying = false
+        toastError(r.msg)
         return
       }
       const t = takeTask(this.id)
+      this.paying = false
       if (!t.ok) {
-        uni.showToast({ title: t.msg, icon: 'none' })
+        toastError(t.msg)
         this.refresh()
         return
       }
       this.sheet = ''
-      uni.showToast({ title: t.msg, icon: 'none' })
+      haptic('light')
+      toastSuccess(t.msg)
+      this.refresh()
+    },
+    doUndo() {
+      if (!this.undo) return
+      const r = restoreTask(this.undo.id, this.undo.snapshot)
+      if (r.ok) { toastSuccess(r.msg); haptic('light') }
+      else toastError(r.msg)
+      this.undo = null
+      clearTimeout(this._undoTimer)
       this.refresh()
     },
     submitDeliver() {
@@ -1300,6 +1344,83 @@ export default {
   color: #b6bac9;
   margin-top: 14rpx;
   line-height: 1.5;
+}
+/* 押金快捷补交金额 */
+.dep-quick {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+.dep-quick-label {
+  font-size: 22rpx;
+  color: #6b7280;
+}
+.dep-chip {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 22rpx;
+  font-weight: 600;
+  border: 2rpx solid transparent;
+  transition: all 150ms ease;
+}
+.dep-chip-on {
+  background-color: #eef1ff;
+  color: #4c6fff;
+  border-color: #4c6fff;
+}
+
+/* 撤销 Snackbar（Gmail 同款，底部浮层 + 倒计时进度） */
+.undo-bar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 172rpx;
+  z-index: 95;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 20rpx 24rpx 24rpx;
+  border-radius: 18rpx;
+  background-color: rgba(17, 24, 39, 0.94);
+  box-shadow: 0 18rpx 44rpx rgba(15, 23, 42, 0.32);
+  overflow: hidden;
+}
+.undo-text {
+  flex: 1;
+  font-size: 24rpx;
+  color: #ffffff;
+  line-height: 1.4;
+}
+.undo-btn {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #8ab4ff;
+  padding: 6rpx 10rpx;
+}
+.undo-btn:active {
+  opacity: 0.7;
+}
+.undo-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5rpx;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.undo-fill {
+  height: 100%;
+  background-color: #4c6fff;
+  animation: undo-countdown 5s linear forwards;
+}
+@keyframes undo-countdown {
+  from { width: 100%; }
+  to { width: 0%; }
 }
 .label {
   display: block;

@@ -1165,6 +1165,7 @@ export function cancelTask(id) {
   if (!['pending', 'assigned', 'working'].includes(t.status)) {
     return { ok: false, msg: '当前状态无法取消' }
   }
+  const snapshot = { status: t.status, credit: me.credit, cancelledAt: t.cancelledAt }
   t.status = 'cancelled'
   t.cancelledAt = Date.now()
   me.credit = Math.max(0, me.credit - 2)
@@ -1177,7 +1178,22 @@ export function cancelTask(id) {
     })
   }
   persist()
-  return { ok: true, msg: '已取消，信誉分 -2' }
+  return { ok: true, msg: '已取消，信誉分 -2', snapshot }
+}
+
+// 撤销取消：把订单状态和信誉分一起还原到取消前的快照
+export function restoreTask(id, snapshot) {
+  const s = init()
+  const me = currentUser()
+  const t = s.tasks.find((x) => x.id === id)
+  if (!t || !me || !snapshot) return { ok: false, msg: '撤销失败，请手动处理' }
+  if (t.status !== 'cancelled') return { ok: false, msg: '订单已不是取消状态' }
+  t.status = snapshot.status
+  if (snapshot.cancelledAt === undefined) delete t.cancelledAt
+  else t.cancelledAt = snapshot.cancelledAt
+  me.credit = snapshot.credit
+  persist()
+  return { ok: true, msg: '已撤销，订单已恢复' }
 }
 
 /* ==================== 押金与接单 ==================== */

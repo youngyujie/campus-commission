@@ -20,7 +20,10 @@
           placeholder="一句话说清要做什么，例：帮买一杯奶茶送到松园 3 号楼"
           placeholder-class="ph"
           maxlength="30"
+          @blur="validateField('title')"
+          :class="{ 'input-error': errors.title }"
         />
+        <text v-if="errors.title" class="field-err">{{ errors.title }}</text>
         <text v-if="bannedHint" class="banned-tip">⚠️ 内容包含违规词「{{ bannedHint }}」，发布会失败，请先修改</text>
       </view>
 
@@ -46,6 +49,7 @@
         <view v-if="activeCat" class="cat-tip">
           <text class="cat-tip-text">{{ catTip }}</text>
         </view>
+        <text v-if="errors.category" class="field-err">{{ errors.category }}</text>
       </view>
 
       <!-- 常用模板 -->
@@ -76,7 +80,10 @@
           placeholder="具体做什么、有什么要求、怎么交付……写清楚更容易被接"
           placeholder-class="ph"
           maxlength="200"
+          @blur="validateField('desc')"
+          :class="{ 'input-error': errors.desc }"
         />
+        <text v-if="errors.desc" class="field-err">{{ errors.desc }}</text>
         <text class="counter">{{ form.desc.length }}/200</text>
       </view>
 
@@ -115,7 +122,7 @@
         </view>
         <view class="money">
           <text class="money-sign">¥</text>
-          <input class="money-input" v-model="form.budget" type="digit" placeholder="0" placeholder-class="ph" />
+          <input class="money-input" :class="{ 'input-error': errors.budget }" v-model="form.budget" type="digit" placeholder="0" placeholder-class="ph" @blur="validateField('budget')" />
           <view class="money-quick">
             <text
               v-for="q in quickAmounts"
@@ -128,6 +135,7 @@
             </text>
           </view>
         </view>
+        <text v-if="errors.budget" class="field-err">{{ errors.budget }}</text>
         <view class="deposit-tip">
           <text class="deposit-tip-text">
             💰 接单人需缴纳 {{ depositPreview }} 元押金（不低于 {{ depositMin }} 元且不低于订单报酬），验收通过后全额返还
@@ -144,7 +152,10 @@
           placeholder="例：1-6号学生公寓楼下 / 教学楼 / 两江餐厅"
           placeholder-class="ph"
           maxlength="30"
+          @blur="validateField('place')"
+          :class="{ 'input-error': errors.place }"
         />
+        <text v-if="errors.place" class="field-err">{{ errors.place }}</text>
 
         <text class="label mt-24">所在楼栋</text>
         <scroll-view class="bd-scroll" scroll-x :show-scrollbar="false">
@@ -334,6 +345,7 @@ export default {
       itemMax: ITEM_PRICE_MAX,
       depositMin: DEPOSIT_MIN,
       quickAmounts: [5, 10, 20, 50, 100],
+      errors: {},
       form: {
         title: '',
         category: '',
@@ -422,6 +434,7 @@ export default {
   },
   methods: {
     pickCategory(key) {
+      this.$set(this.errors, 'category', '')
       this.form.category = key
       const c = categoryOf(key)
       if (!c.needItemPrice) {
@@ -495,8 +508,14 @@ export default {
         })
         return
       }
-      if (!this.canSubmit) {
-        toastInfo(this.hint())
+      if (!this.checkAll()) {
+        const n = Object.keys(this.errors).length
+        toastInfo(`还有 ${n} 项没填完，已标出`)
+        this.$nextTick(() => {
+          const el = document.querySelector('.input-error')
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          else uni.pageScrollTo({ scrollTop: 0, duration: 200 })
+        })
         return
       }
       const f = this.form
@@ -537,6 +556,33 @@ export default {
         if (pages.length > 1) uni.navigateBack({ delta: 1 })
         else uni.reLaunch({ url: '/pages/hall/hall' })
       }, 600)
+    },
+    /* 字段级校验：失焦即对单个字段给红字提示，文案说「怎么改」 */
+    validateField(field) {
+      const f = this.form
+      let msg = ''
+      if (field === 'title') {
+        const n = f.title.trim().length
+        if (!n) msg = '写个标题，让人一眼知道要帮你做什么'
+        else if (n < 4) msg = '再写详细一点（至少 4 个字）'
+      } else if (field === 'desc') {
+        const n = f.desc.trim().length
+        if (!n) msg = '补充一下具体要求和交付方式'
+        else if (n < 10) msg = '再多写几句（至少 10 个字），更容易被接'
+      } else if (field === 'budget') {
+        const b = Number(f.budget)
+        if (!f.budget || !(b > 0)) msg = '填一下报酬，1 元以上'
+        else if (b > BUDGET_MAX) msg = `报酬请在 1–${BUDGET_MAX} 元之间`
+      } else if (field === 'place') {
+        if (f.place.trim().length < 2) msg = '写清楚在哪交付，比如「松园 3 号楼楼下」'
+      }
+      this.$set(this.errors, field, msg)
+      return !msg
+    },
+    checkAll() {
+      if (!this.form.category) this.$set(this.errors, 'category', '先选一个订单类型')
+      ;['title', 'desc', 'budget', 'place'].forEach((k) => this.validateField(k))
+      return Object.keys(this.errors).every((k) => !this.errors[k])
     },
     hint() {
       const f = this.form
@@ -583,6 +629,16 @@ export default {
 .card-title {
   border: 2rpx solid #c9d5ff;
   box-shadow: 0 14rpx 32rpx -14rpx rgba(76, 111, 255, 0.3), 0 8rpx 28rpx rgba(76, 111, 255, 0.07);
+}
+.field-err {
+  display: block;
+  font-size: 21rpx;
+  color: #e5484d;
+  margin-top: 10rpx;
+  line-height: 1.4;
+}
+.input-error {
+  border-color: #e5484d !important;
 }
 .banned-tip {
   display: block;

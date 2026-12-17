@@ -45,7 +45,19 @@
         <Avatar v-if="m.mine" :value="me ? me.avatar : '🙂'" :size="68" />
       </view>
 
-      <view v-if="!msgs.length" class="empty">
+      <!-- 发送失败的消息：红色感叹号 + 点击重试 -->
+      <view v-for="f in failedMsgs" :key="f.id" class="msg msg-mine" :id="'m' + f.id">
+        <view class="col msg-body">
+          <view class="bubble bubble-mine bubble-failed" @tap="retrySend(f)">
+            <text class="msg-text msg-text-mine">{{ f.text }}</text>
+            <text class="retry-ico">!</text>
+          </view>
+          <text class="msg-time">发送失败 · 点击重发</text>
+        </view>
+        <Avatar :value="me ? me.avatar : '🙂'" :size="68" />
+      </view>
+
+      <view v-if="!msgs.length && !failedMsgs.length" class="empty">
         <text class="empty-emoji">💬</text>
         <text class="empty-text">还没有聊天记录，打个招呼吧</text>
       </view>
@@ -96,6 +108,7 @@ import {
   respondFriend
 } from '../../utils/store.js'
 import { pickImage as pickImageFile, compressImage, persistImage, MAX_IMAGE_DATA_LEN } from '../../utils/file.js'
+import { toastError, toastInfo } from '../../utils/feedback.js'
 
 export default {
   components: { Avatar },
@@ -106,6 +119,7 @@ export default {
       otherId: '',
       draft: '',
       msgs: [],
+      failedMsgs: [],
       scrollTo: '',
       permTick: 0,
       quickReplies: ['你好，我看到你的委托了', '方便什么时候交付？', '已经完成了，你看下', '收到，谢谢！']
@@ -165,12 +179,25 @@ export default {
       if (!text) return
       const r = sendMessage({ toId: this.otherId, text })
       if (!r.ok) {
-        uni.showToast({ title: r.msg, icon: 'none' })
+        toastError(r.msg)
+        this.failedMsgs.push({ id: 'f' + Date.now(), text, toId: this.otherId })
         this.permTick++
+        this.$nextTick(() => this.toBottom())
         return
       }
       this.draft = ''
       this.permTick++
+      this.load()
+    },
+    /* 重试失败消息：成功则移除，失败保留并提示 */
+    retrySend(f) {
+      const r = sendMessage({ toId: f.toId, text: f.text })
+      if (!r.ok) {
+        toastError(r.msg)
+        return
+      }
+      this.failedMsgs = this.failedMsgs.filter((x) => x.id !== f.id)
+      toastInfo('已重新发送')
       this.load()
     },
     sendQuick(q) {
@@ -356,6 +383,26 @@ export default {
 .msg-img {
   width: 300rpx;
   border-radius: 12rpx;
+}
+.bubble-failed {
+  position: relative;
+  background-color: #7c8394;
+  padding-right: 56rpx;
+}
+.retry-ico {
+  position: absolute;
+  right: 16rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 999rpx;
+  background-color: #e5484d;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 800;
+  text-align: center;
+  line-height: 32rpx;
 }
 .msg-time {
   font-size: 18rpx;
