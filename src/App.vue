@@ -624,4 +624,39 @@ html.cc-dark .auth .keygate-card,
 html.cc-dark .auth .side {
   background-color: rgba(23, 27, 38, 0.85) !important;
 }
+
+/* ---------- 登录页 · 手机端（.auth > .m，与桌面 .d-wrap 不同套） ---------- */
+html.cc-dark .auth .m {
+  background-image: linear-gradient(180deg, #121828 0%, #0d1017 100%) !important;
+}
+html.cc-dark .auth .m .m-art {
+  filter: invert(0.88) hue-rotate(180deg) brightness(0.6) saturate(0.85) !important;
+}
+html.cc-dark .auth .m .m-card {
+  background-color: #171b26 !important;
+  background-image: linear-gradient(180deg, #1b2030 0%, #141822 100%) !important;
+  border-color: #2b3140 !important;
+  box-shadow: 0 18px 50px -12px rgba(0,0,0,0.7) !important;
+}
+html.cc-dark .auth .m .m-title { color: #eef1f8 !important; }
+html.cc-dark .auth .m .m-sub,
+html.cc-dark .auth .m .m-hint,
+html.cc-dark .auth .m .m-agree-text { color: #9aa2b6 !important; }
+html.cc-dark .auth .m .m-field {
+  background-color: #0f1320 !important;
+  border-color: #2b3140 !important;
+}
+html.cc-dark .auth .m .m-input { color: #eef1f8 !important; }
+html.cc-dark .auth .m .m-ph { color: #6f7789 !important; }
+html.cc-dark .auth .m .m-submit {
+  background: linear-gradient(90deg, #7c9bff 0%, #5b7bff 100%) !important;
+}
+html.cc-dark .auth .m .m-mode-link,
+html.cc-dark .auth .m .m-link { color: #7c9bff !important; }
+html.cc-dark .auth .m .m-agree-check { border-color: #4a5570 !important; }
+html.cc-dark .auth .m .m-demo-item {
+  background-color: rgba(23, 27, 38, 0.9) !important;
+  color: #c2c8d8 !important;
+  border-color: #2b3140 !important;
+}
 </style>
