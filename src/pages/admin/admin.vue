@@ -54,6 +54,55 @@
           <text class="hint">平台不碰资金，报酬由双方线下结算，此数据仅用于统计</text>
         </view>
 
+        <!-- 趋势图：近 7 日，纯 SVG 离线可用 -->
+        <view class="card trend-card">
+          <view class="row between">
+            <text class="section-title mb-0">近 7 日趋势</text>
+            <text class="trend-delta" :class="trends.delta >= 0 ? 'up' : 'down'">
+              {{ trends.delta >= 0 ? '↑' : '↓' }} {{ Math.abs(trends.delta) }}%
+            </text>
+          </view>
+          <view class="trend-legend">
+            <text class="lg-item"><text class="lg-dot lg-blue"></text>发布委托</text>
+            <text class="lg-item"><text class="lg-dot lg-mint"></text>完成委托</text>
+          </view>
+          <view class="chart-wrap">
+            <!-- #ifdef H5 -->
+            <svg class="chart" viewBox="0 0 680 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ccTrendFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4C6FFF" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#4C6FFF" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <line v-for="g in 4" :key="'g'+g" x1="46" :y1="20 + (g-1)*40" x2="670" :y2="20 + (g-1)*40" stroke="#EEF0F5" stroke-width="1" />
+              <polygon :points="chartArea('created')" fill="url(#ccTrendFill)" />
+              <polyline :points="chartPoints('created')" fill="none" stroke="#4C6FFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+              <polyline :points="chartPoints('done')" fill="none" stroke="#21C7A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 0" />
+              <g v-for="(d, i) in trends.days" :key="'p'+i">
+                <circle :cx="chartX(i)" :cy="chartY('created', i)" r="4.5" fill="#ffffff" stroke="#4C6FFF" stroke-width="2.5" />
+              </g>
+            </svg>
+            <view class="chart-xaxis">
+              <text v-for="(d, i) in trends.days" :key="'x'+i" class="chart-xlabel">{{ d.label }}</text>
+            </view>
+            <!-- #endif -->
+            <!-- #ifndef H5 -->
+            <view class="chart-fallback">
+              <view v-for="(d, i) in trends.days" :key="'fb'+i" class="fb-col">
+                <view class="fb-bar" :style="{ height: barH('created', i) + 'px' }"></view>
+                <text class="fb-label">{{ d.label }}</text>
+              </view>
+            </view>
+            <!-- #endif -->
+          </view>
+          <view class="trend-summary">
+            <text class="ts-item">近 7 日发布 <text class="ts-num">{{ trends.totalCreated }}</text> 单</text>
+            <text class="ts-item">完成 <text class="ts-num mint">{{ trends.totalDone }}</text> 单</text>
+            <text class="ts-item">成交 <text class="ts-num accent">¥{{ trends.totalAmount7 }}</text></text>
+          </view>
+        </view>
+
         <view class="card">
           <text class="section-title">热门分类</text>
           <view v-for="h in stats.hot" :key="h.cat.key" class="hot">
@@ -309,6 +358,7 @@ import {
   isAdmin,
   currentUser,
   adminStats,
+  adminTrends,
   listAuditTasks,
   listApprovedTasks,
   auditTask,
@@ -331,6 +381,7 @@ export default {
     return {
       tab: 'home',
       stats: {},
+      trends: { days: [], maxCreated: 1, maxAmount: 1, totalCreated: 0, totalDone: 0, totalAmount7: 0, delta: 0 },
       auditList: [],
       approvedList: [],
       userList: [],
@@ -369,8 +420,33 @@ export default {
     }
   },
   methods: {
+    // ===== 趋势图坐标（纯计算，SVG viewBox 0 0 680 220）=====
+    chartX(i) { return 46 + i * 104 },
+    chartY(key, i) {
+      const days = this.trends.days
+      if (!days.length) return 180
+      const max = key === 'amount' ? this.trends.maxAmount : this.trends.maxCreated
+      const v = days[i][key] || 0
+      return 180 - (v / max) * 146
+    },
+    chartPoints(key) {
+      return (this.trends.days || []).map((d, i) => `${this.chartX(i)},${this.chartY(key, i)}`).join(' ')
+    },
+    chartArea(key) {
+      const days = this.trends.days || []
+      if (!days.length) return ''
+      const pts = days.map((d, i) => `${this.chartX(i)},${this.chartY(key, i)}`)
+      return `46,180 ${pts.join(' ')} ${this.chartX(days.length - 1)},180`
+    },
+    barH(key, i) {
+      const days = this.trends.days
+      if (!days.length) return 0
+      const max = key === 'amount' ? this.trends.maxAmount : this.trends.maxCreated
+      return Math.max(2, ((days[i][key] || 0) / max) * 146)
+    },
     refresh() {
       this.stats = adminStats()
+      this.trends = adminTrends()
       this.auditList = listAuditTasks()
       this.approvedList = listApprovedTasks(20)
       this.loadUsers()
@@ -735,6 +811,110 @@ export default {
   margin-top: 12rpx;
   line-height: 1.5;
 }
+/* ===== 近 7 日趋势图 ===== */
+.trend-card {
+  padding-bottom: 24rpx;
+}
+.trend-delta {
+  font-size: 24rpx;
+  font-weight: 700;
+  padding: 6rpx 14rpx;
+  border-radius: 12rpx;
+}
+.trend-delta.up {
+  color: #E0483D;
+  background-color: #FEECEB;
+}
+.trend-delta.down {
+  color: #16A179;
+  background-color: #E6FAF4;
+}
+.trend-legend {
+  display: flex;
+  flex-direction: row;
+  margin: 18rpx 0 8rpx;
+}
+.lg-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 20rpx;
+  color: #6B7280;
+  margin-right: 28rpx;
+}
+.lg-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+.lg-blue { background-color: #4C6FFF; }
+.lg-mint { background-color: #21C7A8; }
+.chart-wrap {
+  width: 100%;
+  margin-top: 8rpx;
+}
+.chart {
+  width: 100%;
+  height: 300rpx;
+  display: block;
+}
+.chart-xaxis {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0 30rpx;
+  margin-top: -6rpx;
+}
+.chart-xlabel {
+  font-size: 20rpx;
+  color: #8B90A3;
+}
+.chart-fallback {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 300rpx;
+  border-bottom: 2rpx solid #EEF0F5;
+}
+.fb-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+.fb-bar {
+  width: 40rpx;
+  background: linear-gradient(180deg, #4C6FFF 0%, #9DB4FF 100%);
+  border-radius: 8rpx 8rpx 0 0;
+}
+.fb-label {
+  font-size: 18rpx;
+  color: #9CA3AF;
+  margin-top: 10rpx;
+}
+.trend-summary {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx solid #F3F4F6;
+}
+.ts-item {
+  font-size: 22rpx;
+  color: #6B7280;
+  margin-right: 32rpx;
+}
+.ts-num {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #4C6FFF;
+}
+.ts-num.mint { color: #21C7A8; }
+.ts-num.accent { color: #FF8A3D; }
 .hot {
   display: flex;
   flex-direction: row;

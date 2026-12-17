@@ -2005,6 +2005,43 @@ export function adminStats() {
   }
 }
 
+/**
+ * 管理端趋势数据：基于真实订单聚合最近 7 天
+ * 返回 { days:[{label,date,created,done,amount}], maxCreated, maxAmount, totalCreated, totalDone, totalAmount7, delta }
+ */
+export function adminTrends() {
+  const s = init()
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const t0 = today.getTime()
+  const DAY = 86400000
+  const days = []
+  for (let i = 6; i >= 0; i--) {
+    const start = t0 - i * DAY
+    const end = start + DAY
+    const ds = new Date(start)
+    const created = s.tasks.filter((t) => t.createdAt >= start && t.createdAt < end)
+    const done = s.tasks.filter((t) => t.doneAt && t.doneAt >= start && t.doneAt < end)
+    days.push({
+      label: `${ds.getMonth() + 1}/${ds.getDate()}`,
+      date: start,
+      created: created.length,
+      done: done.length,
+      amount: done.reduce((sum, t) => sum + (t.budget || 0), 0)
+    })
+  }
+  const maxCreated = Math.max(1, ...days.map((d) => d.created))
+  const maxAmount = Math.max(1, ...days.map((d) => d.amount))
+  const totalCreated = days.reduce((s2, d) => s2 + d.created, 0)
+  const totalDone = days.reduce((s2, d) => s2 + d.done, 0)
+  const totalAmount7 = days.reduce((s2, d) => s2 + d.amount, 0)
+  const half = Math.floor(totalCreated / 2)
+  const firstHalf = days.slice(0, 3).reduce((s2, d) => s2 + d.created, 0)
+  const secondHalf = totalCreated - firstHalf
+  const delta = totalCreated ? Math.round(((secondHalf - firstHalf) / Math.max(1, firstHalf)) * 100) : 0
+  return { days, maxCreated, maxAmount, totalCreated, totalDone, totalAmount7, delta }
+}
+
 /* ==================== 公告 / 作品 ==================== */
 
 export function listAnnouncements() {

@@ -4,6 +4,43 @@
     <AppHeader title="发布订单" :back="false" />
 
     <view class="body">
+      <!-- ① 一句话发单：AI 解析入口 -->
+      <view class="card ai-card">
+        <view class="row between">
+          <text class="label mb-0">✨ 一句话发单</text>
+          <text class="tpl-hint">AI 自动填好表单</text>
+        </view>
+        <view class="ai-box" :class="{ 'ai-box-on': aiFocus }">
+          <textarea
+            class="ai-input"
+            v-model="aiText"
+            placeholder="例：明天下午3点帮我去菜鸟驿站取个中通，5号楼，给8块"
+            placeholder-class="ai-ph"
+            maxlength="120"
+            @focus="aiFocus = true"
+            @blur="aiFocus = false"
+          />
+          <view class="ai-go" :class="{ 'ai-go-off': !aiText.trim() }" @tap="parseOneSentence">
+            <text class="ai-go-text">✦ 智能解析</text>
+          </view>
+        </view>
+        <view v-if="aiHits.length" class="ai-result">
+          <view class="ai-result-head">
+            <text class="ai-result-badge">AI 已识别</text>
+            <text class="ai-result-sub">填好了下面 {{ aiHits.length }} 项，可继续修改</text>
+          </view>
+          <view class="ai-chips">
+            <view v-for="h in aiHits" :key="h.key" class="ai-chip">
+              <text class="ai-chip-k">{{ h.label }}</text>
+              <text class="ai-chip-v">{{ h.value }}</text>
+            </view>
+          </view>
+        </view>
+        <view v-else-if="aiTried" class="ai-empty">
+          <text class="ai-empty-text">没识别到具体信息，直接手动填写也一样快</text>
+        </view>
+      </view>
+
       <view v-if="aiSeeded" class="ai-seed">
         <text class="ai-seed-text">已根据你的一句话预填标题和描述，补全类型与截止时间即可发布</text>
       </view>
@@ -263,6 +300,7 @@ import {
   needStudentId
 } from '../../utils/store.js'
 import { isDesktopNow } from '../../utils/device.js'
+import { parseSentence } from '../../utils/nlp.js'
 import { toastSuccess, toastError, toastInfo, haptic } from '../../utils/feedback.js'
 
 function pad(n) {
@@ -337,6 +375,10 @@ export default {
     return {
       isDesktop: false,
       aiSeeded: false,
+      aiText: '',
+      aiFocus: false,
+      aiHits: [],
+      aiTried: false,
       showMore: false,
       categories: [],
       buildings: BUILDINGS,
@@ -433,6 +475,31 @@ export default {
     }
   },
   methods: {
+    // 一句话发单：本地解析，抽取类型/报酬/地点/时间并回填表单
+    parseOneSentence() {
+      const text = String(this.aiText || '').trim()
+      if (!text) {
+        toastInfo('先写一句你想做的事')
+        return
+      }
+      const r = parseSentence(text)
+      // 回填表单
+      this.form.title = r.title
+      this.form.desc = r.desc
+      if (r.category) this.pickCategory(r.category)
+      if (r.budget) this.form.budget = r.budget
+      if (r.place) this.form.place = r.place
+      if (r.building) this.form.building = r.building
+      if (r.dateValue) this.dateValue = r.dateValue
+      if (r.timeValue) this.timeValue = r.timeValue
+      // 清掉旧校验错误
+      this.errors = {}
+      this.aiHits = r.hits
+      this.aiTried = true
+      this.aiSeeded = true
+      haptic(12)
+      toastSuccess('已识别并填好 ' + r.hits.length + ' 项')
+    },
     pickCategory(key) {
       this.$set(this.errors, 'category', '')
       this.form.category = key
@@ -605,6 +672,113 @@ export default {
 <style scoped>
 .body {
   padding: 24rpx 32rpx 200rpx;
+}
+.ai-card {
+  background: linear-gradient(135deg, #F5F3FF 0%, #EFF6FF 100%);
+  border: 2rpx solid #DDD6FE;
+  box-shadow: 0 10rpx 30rpx rgba(124, 92, 255, 0.10);
+}
+.ai-box {
+  margin-top: 20rpx;
+  background-color: #ffffff;
+  border: 2rpx solid #E5E7EB;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.ai-box-on {
+  border-color: #7C5CFF;
+  box-shadow: 0 0 0 4rpx rgba(124, 92, 255, 0.10);
+}
+.ai-input {
+  width: 100%;
+  min-height: 120rpx;
+  font-size: 28rpx;
+  color: #1F2430;
+  line-height: 1.6;
+}
+.ai-ph {
+  color: #A7ACBB;
+}
+.ai-go {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(90deg, #7C5CFF 0%, #4C6FFF 100%);
+  box-shadow: 0 8rpx 20rpx rgba(124, 92, 255, 0.28);
+  transition: transform 100ms ease, filter 100ms ease;
+}
+.ai-go:active {
+  transform: scale(0.98);
+  filter: brightness(0.96);
+}
+.ai-go-off {
+  opacity: 0.5;
+}
+.ai-go-text {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1rpx;
+}
+.ai-result {
+  margin-top: 20rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+.ai-result-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.ai-result-badge {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #21C7A8;
+  border-radius: 10rpx;
+  padding: 6rpx 14rpx;
+}
+.ai-result-sub {
+  font-size: 22rpx;
+  color: #6B7280;
+  margin-left: 16rpx;
+}
+.ai-chips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.ai-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: #F3F4F6;
+  border-radius: 12rpx;
+  padding: 10rpx 16rpx;
+  margin: 0 12rpx 12rpx 0;
+}
+.ai-chip-k {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-right: 10rpx;
+}
+.ai-chip-v {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #1F2430;
+}
+.ai-empty {
+  margin-top: 16rpx;
+}
+.ai-empty-text {
+  font-size: 22rpx;
+  color: #6B7280;
+  line-height: 1.5;
 }
 .ai-seed {
   background-color: #EFF6FF;
