@@ -1,5 +1,11 @@
 <template>
   <view class="cc-page" :class="{ 'has-side': isDesktop }" @touchstart="onTouchStart" @touchmove="onTouchMove" @touchcancel="onTouchCancel">
+    <!-- 下拉刷新完成提示 -->
+    <view v-if="refreshTip" class="refresh-tip">
+      <text class="refresh-tip-ico">✓</text>
+      <text class="refresh-tip-text">{{ refreshTip }}</text>
+    </view>
+
     <!-- 离线提示条：断网常驻浅黄，恢复后转绿 1.5s 再消失 -->
     <view v-if="offline || netRestored" class="net-bar" :class="offline ? 'net-off' : 'net-on'">
       <text class="net-dot"></text>
@@ -222,6 +228,8 @@ export default {
       loading: false,
       offline: false,
       netRestored: false,
+      refreshedAt: 0,
+      refreshTip: '',
       justPublished: '',
       isDesktop: false,
       scrolled: false,
@@ -325,6 +333,7 @@ export default {
     this.categories = listCategories()
     this.refreshUnread()
     this.checkNetwork()
+    try { this.refreshedAt = Number(uni.getStorageSync('cc_refreshed_at')) || 0 } catch (e) {}
     // 刚发布的单：高亮 1.8s 后淡出
     try {
       const jp = uni.getStorageSync('cc_just_published')
@@ -354,9 +363,16 @@ export default {
       // 后端不可用时忽略，仍用本地数据刷新
     }
     try {
+      const before = this.totalTasks
       this.categories = listCategories()
       this.refreshUnread()
       this.$nextTick(() => setTimeout(() => this.measure(), 60))
+      const now = Date.now()
+      this.refreshedAt = now
+      try { uni.setStorageSync('cc_refreshed_at', now) } catch (e) {}
+      this.refreshTip = this.totalTasks === before ? '已是最新' : '已更新 · 刚刚'
+      clearTimeout(this._refreshTipTimer)
+      this._refreshTipTimer = setTimeout(() => { this.refreshTip = '' }, 1800)
     } finally {
       uni.stopPullDownRefresh()
     }
@@ -372,6 +388,7 @@ export default {
     clearTimeout(this._skTimer)
     clearTimeout(this._pubTimer)
     clearTimeout(this._netTimer)
+    clearTimeout(this._refreshTipTimer)
   },
   onPageScroll(e) {
     this.scrolled = (e && e.scrollTop ? e.scrollTop : 0) > 8
@@ -567,6 +584,31 @@ export default {
 </script>
 
 <style scoped>
+/* 下拉刷新完成提示 */
+.refresh-tip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 52rpx;
+  background-color: #eef1ff;
+  border-bottom: 2rpx solid #dde4ff;
+  font-size: 22rpx;
+  color: #4c6fff;
+  font-weight: 600;
+}
+.refresh-tip-ico {
+  width: 26rpx;
+  height: 26rpx;
+  border-radius: 999rpx;
+  background-color: #4c6fff;
+  color: #fff;
+  font-size: 18rpx;
+  text-align: center;
+  line-height: 26rpx;
+  margin-right: 10rpx;
+}
+
 /* ============ 离线提示条 / 网络恢复 ============ */
 .net-bar {
   display: flex;

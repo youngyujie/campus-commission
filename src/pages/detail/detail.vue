@@ -105,6 +105,12 @@
           </text>
         </view>
 
+        <view class="order-no-row" @longpress="copyOrderNo">
+          <text class="order-no-key">订单编号</text>
+          <text class="order-no-val">{{ task.id }}</text>
+          <text class="order-no-copy">长按复制</text>
+        </view>
+
         <view v-if="task.attachments && task.attachments.length" class="attach">
           <text class="attach-title">附件</text>
           <view v-for="(a, i) in task.attachments" :key="i" class="attach-item">
@@ -251,12 +257,15 @@
           <text class="act-icon-emoji">🚩</text>
           <text class="act-icon-label">举报</text>
         </view>
-        <view
-          class="btn btn-primary act-main"
-          :class="{ 'btn-disabled': !action.enabled, 'act-success': justTaken }"
-          @tap="doAction"
-        >
-          <text class="act-main-text">{{ justTaken ? '✓ 已接单' : action.label }}</text>
+        <view class="act-main-wrap">
+          <view
+            class="btn btn-primary act-main"
+            :class="{ 'btn-disabled': !action.enabled, 'act-hard-disabled': !action.enabled, 'act-success': justTaken }"
+            @tap="doAction"
+          >
+            <text class="act-main-text">{{ justTaken ? '✓ 已接单' : action.label }}</text>
+          </view>
+          <text v-if="!action.enabled && action.reason" class="act-reason">{{ action.reason }}</text>
         </view>
       </view>
     </view>
@@ -357,7 +366,7 @@ import Avatar from '../../components/Avatar.vue'
 import { STEPS, creditLevel, tint } from '../../utils/constants.js'
 import { pickFiles, formatSize } from '../../utils/file.js'
 import { pay } from '../../utils/pay.js'
-import { toastSuccess, toastError, toastInfo, haptic } from '../../utils/feedback.js'
+import { toastSuccess, toastError, toastInfo, haptic, copyText } from '../../utils/feedback.js'
 import {
   getTask,
   currentUser,
@@ -444,39 +453,39 @@ export default {
     },
     action() {
       const t = this.task
-      if (!t || !this.me) return { type: 'none', label: '请先登录', enabled: false }
+      if (!t || !this.me) return { type: 'none', label: '请先登录', enabled: false, reason: '登录后可查看操作' }
       const reviewed = hasReviewed(t.id, this.me.id)
 
-      if (t.audit === 'pending') return { type: 'none', label: '等待平台审核', enabled: false }
-      if (t.audit === 'rejected') return { type: 'none', label: '审核未通过', enabled: false }
+      if (t.audit === 'pending') return { type: 'none', label: '等待平台审核', enabled: false, reason: '审核通过后才能进行下一步' }
+      if (t.audit === 'rejected') return { type: 'none', label: '审核未通过', enabled: false, reason: '该委托未通过平台审核' }
 
       if (t.status === 'pending') {
         if (this.isPublisher) return { type: 'cancel', label: '取消订单（扣 2 分）', enabled: true }
         if (needStudentId(this.me)) return { type: 'needSid', label: '请先完成学生认证', enabled: true }
-        if (t.expired) return { type: 'none', label: '已过截止时间', enabled: false }
+        if (t.expired) return { type: 'none', label: '已过截止时间', enabled: false, reason: '这单已过截止时间' }
         return { type: 'take', label: `接取订单（押金 ¥${t.requiredDeposit}）`, enabled: true }
       }
       if (t.status === 'assigned') {
         if (this.isAssignee) return { type: 'start', label: '开始处理', enabled: true }
-        if (this.isPublisher) return { type: 'none', label: '已有人接单，等待开工', enabled: false }
-        return { type: 'none', label: '已被其他同学接单', enabled: false }
+        if (this.isPublisher) return { type: 'none', label: '已有人接单，等待开工', enabled: false, reason: '接单人接单后需等待其开始处理' }
+        return { type: 'none', label: '已被其他同学接单', enabled: false, reason: '这单已有接单人，看看别的吧' }
       }
       if (t.status === 'working') {
         if (this.isAssignee) return { type: 'deliver', label: '提交交付成果', enabled: true }
-        if (this.isPublisher) return { type: 'none', label: '接单人正在处理中', enabled: false }
-        return { type: 'none', label: '该订单正在进行中', enabled: false }
+        if (this.isPublisher) return { type: 'none', label: '接单人正在处理中', enabled: false, reason: '等接单人提交成果后你再验收' }
+        return { type: 'none', label: '该订单正在进行中', enabled: false, reason: '订单处理中，暂时没有可执行操作' }
       }
       if (t.status === 'submitted') {
         if (this.isPublisher) return { type: 'accept', label: '验收并确认完成', enabled: true }
-        if (this.isAssignee) return { type: 'none', label: '已交付，等待对方验收', enabled: false }
-        return { type: 'none', label: '待委托人验收', enabled: false }
+        if (this.isAssignee) return { type: 'none', label: '已交付，等待对方验收', enabled: false, reason: '已交付，等委托人确认完成' }
+        return { type: 'none', label: '待委托人验收', enabled: false, reason: '等委托人验收后可以评价' }
       }
       if (t.status === 'done') {
-        if (reviewed) return { type: 'none', label: '你已评价过这单', enabled: false }
+        if (reviewed) return { type: 'none', label: '你已评价过这单', enabled: false, reason: '每单只能评价一次' }
         if (this.isPublisher || this.isAssignee) return { type: 'review', label: '评价对方', enabled: true }
-        return { type: 'none', label: '该订单已完成', enabled: false }
+        return { type: 'none', label: '该订单已完成', enabled: false, reason: '订单已完成' }
       }
-      return { type: 'none', label: '该订单已取消', enabled: false }
+      return { type: 'none', label: '该订单已取消', enabled: false, reason: '订单已取消，没有可执行操作' }
     }
   },
   onLoad(options) {
@@ -578,7 +587,7 @@ export default {
     doAction() {
       const a = this.action
       if (!a.enabled) {
-        uni.showToast({ title: a.label, icon: 'none' })
+        // 禁用态已置灰不可点，并在按钮下方说明原因；这里不再弹 toast 复述按钮文字
         return
       }
       if (a.type === 'needSid') {
@@ -693,6 +702,9 @@ export default {
       haptic('light')
       toastSuccess(t.msg)
       this.refresh()
+    },
+    copyOrderNo() {
+      if (this.task && this.task.id) copyText(this.task.id, '订单编号')
     },
     doUndo() {
       if (!this.undo) return
@@ -965,6 +977,29 @@ export default {
   font-size: 23rpx;
   color: #4a4f63;
   font-weight: 600;
+}
+.order-no-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 16rpx 0 4rpx;
+  margin-top: 6rpx;
+  border-top: 2rpx solid #f1f5f9;
+}
+.order-no-key {
+  font-size: 22rpx;
+  color: #94a3b8;
+}
+.order-no-val {
+  font-size: 22rpx;
+  color: #64748b;
+  margin-left: 14rpx;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.order-no-copy {
+  font-size: 18rpx;
+  color: #b6bac9;
+  margin-left: auto;
 }
 .deposit-line {
   margin-top: 20rpx;
@@ -1281,6 +1316,26 @@ export default {
 }
 .btn-disabled .act-main-text {
   color: #9aa0b4;
+}
+/* 禁用按钮：真不可点 + 下方灰字说明原因（不再弹 toast 复述按钮文字） */
+.act-main-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.act-hard-disabled {
+  pointer-events: none;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+.act-reason {
+  display: block;
+  text-align: center;
+  font-size: 19rpx;
+  color: #9aa0b4;
+  margin-top: 8rpx;
+  line-height: 1.3;
 }
 .mask {
   position: fixed;

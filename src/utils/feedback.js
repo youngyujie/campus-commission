@@ -123,3 +123,41 @@ export async function withLoading(task, opts) {
     }
   }
 }
+
+// 复制文本到剪贴板并给成功提示（学号 / 订单号 / 手机号等长按复制用）
+export function copyText(text, label) {
+  const t = String(text === undefined || text === null ? '' : text)
+  if (!t) return
+  // #ifdef H5
+  const done = () => toastSuccess(`已复制${label ? label : ''}：${t}`)
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done))
+  } else {
+    fallbackCopy(t, done)
+  }
+  // #endif
+  // #ifndef H5
+  uni.setClipboardData({
+    data: t,
+    success: () => toastSuccess(`已复制${label ? label : ''}`)
+  })
+  // #endif
+}
+
+// #ifdef H5
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+    done()
+  } catch (e) {
+    toastInfo('复制失败，请手动复制')
+  }
+}
+// #endif

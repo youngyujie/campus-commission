@@ -28,7 +28,7 @@
       <text class="friend-bar-text">已是好友 · 不限聊天次数</text>
     </view>
 
-    <scroll-view class="msgs" scroll-y :scroll-into-view="scrollTo" :scroll-with-animation="true">
+    <scroll-view class="msgs" scroll-y :scroll-into-view="scrollTo" :scroll-with-animation="true" @scroll="onScroll">
       <view v-if="task" class="tip">
         <text class="tip-text">关于「{{ task.title }}」· {{ task.st.name }}</text>
       </view>
@@ -64,6 +64,11 @@
 
       <view id="bottom" class="msgs-bottom"></view>
     </scroll-view>
+
+    <!-- 新消息浮标：离开底部时若有新消息，浮出提示并可点回到底部 -->
+    <view v-if="newMsgCount > 0" class="newmsg-float" @tap="backToBottom">
+      <text class="newmsg-float-text">{{ newMsgCount }} 条新消息 ↓</text>
+    </view>
 
     <view v-if="perm.ok" class="quick">
       <text v-for="(q, i) in quickReplies" :key="i" class="quick-item" @tap="sendQuick(q)">{{ q }}</text>
@@ -120,6 +125,8 @@ export default {
       draft: '',
       msgs: [],
       failedMsgs: [],
+      newMsgCount: 0,
+      atBottom: true,
       scrollTo: '',
       permTick: 0,
       quickReplies: ['你好，我看到你的委托了', '方便什么时候交付？', '已经完成了，你看下', '收到，谢谢！']
@@ -167,8 +174,29 @@ export default {
   },
   methods: {
     load() {
-      this.msgs = messagesWith(this.otherId)
+      const prev = this.msgs.length
+      const next = messagesWith(this.otherId)
+      // 不在底部且消息增加：累计未读新消息并浮出浮标
+      if (!this.atBottom && next.length > prev) {
+        this.newMsgCount += next.length - prev
+      }
+      this.msgs = next
       this.$nextTick(() => this.toBottom())
+    },
+    onScroll(e) {
+      // uni scroll-view: 距底部超过 80px 视为「不在底部」
+      const d = e && e.detail ? e.detail : {}
+      const sh = d.scrollHeight || 0
+      const st = d.scrollTop || 0
+      const ch = d.clientHeight || 0
+      const nearBottom = ch ? (sh - st - ch < 80) : true
+      this.atBottom = nearBottom
+      if (nearBottom) this.newMsgCount = 0
+    },
+    backToBottom() {
+      this.newMsgCount = 0
+      this.atBottom = true
+      this.toBottom()
     },
     toBottom() {
       const last = this.msgs[this.msgs.length - 1]
@@ -383,6 +411,22 @@ export default {
 .msg-img {
   width: 300rpx;
   border-radius: 12rpx;
+}
+.newmsg-float {
+  position: absolute;
+  right: 28rpx;
+  bottom: 180rpx;
+  z-index: 50;
+  padding: 14rpx 26rpx;
+  border-radius: 999rpx;
+  background-color: #4c6fff;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 600;
+  box-shadow: 0 10rpx 26rpx rgba(76, 111, 255, 0.35);
+}
+.newmsg-float:active {
+  transform: scale(0.96);
 }
 .bubble-failed {
   position: relative;

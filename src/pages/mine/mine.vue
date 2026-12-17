@@ -136,9 +136,10 @@
           <text class="info-arrow">›</text>
         </view>
 
-        <view v-if="!adminMode" class="info-row" @tap="onSidRow">
+        <view v-if="!adminMode" class="info-row" @tap="onSidRow" @longpress="copySid">
           <text class="info-label">学号</text>
           <text class="info-value ellipsis">{{ me.studentId || '未填写' }}</text>
+          <text class="info-copy-hint" v-if="me.studentId">长按复制</text>
           <text class="info-arrow">›</text>
         </view>
       </view>
@@ -364,6 +365,7 @@ import AvatarViewer from '../../components/AvatarViewer.vue'
 import TaskCard from '../../components/TaskCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import { creditLevel, SKILL_TAGS, SKILL_TAG_MAX_LEN, SKILL_TAG_MAX_COUNT } from '../../utils/constants.js'
+import { copyText } from '../../utils/feedback.js'
 import { pickImage as pickImageFile, pickFiles, compressImage, toAvatarDataUrl, persistImage } from '../../utils/file.js'
 import {
   currentUser,
@@ -804,6 +806,9 @@ export default {
       uni.showToast({ title: '已保存', icon: 'none' })
       this.refresh()
     },
+    copySid() {
+      if (this.me && this.me.studentId) copyText(this.me.studentId, '学号')
+    },
     onSidRow() {
       if (this.me.studentId) {
         uni.showToast({ title: '学号已绑定：' + this.me.studentId, icon: 'none' })
@@ -1047,6 +1052,12 @@ export default {
 }
 
 /* 资料行 */
+.info-copy-hint {
+  font-size: 18rpx;
+  color: #b6bac9;
+  margin-left: 10rpx;
+  flex: none;
+}
 .info-row {
   display: flex;
   flex-direction: row;
