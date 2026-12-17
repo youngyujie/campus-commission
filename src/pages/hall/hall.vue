@@ -591,7 +591,7 @@ export default {
   align-items: center;
   justify-content: center;
   height: 52rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border-bottom: 2rpx solid #dde4ff;
   font-size: 22rpx;
   color: #4c6fff;
@@ -679,12 +679,12 @@ export default {
   height: 96rpx;
   background-color: rgba(255, 255, 255, 0.94);
   box-shadow: 0 8rpx 24rpx rgba(20, 22, 31, 0.06);
-  border-bottom-color: #edeff6;
+  border-bottom-color: var(--line);
 }
 .topbar-title {
   font-size: 34rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   letter-spacing: -0.3rpx;
   white-space: nowrap;
 }
@@ -711,13 +711,13 @@ export default {
 .topbar-link {
   position: relative;
   font-size: 26rpx;
-  color: #6b7080;
+  color: var(--ink-3);
   margin-right: 40rpx;
   padding: 8rpx 0;
   transition: color 280ms cubic-bezier(0, 0, 0.58, 1);
 }
 .topbar-link.on {
-  color: #14161f;
+  color: var(--ink);
   font-weight: 700;
 }
 .topbar-right {
@@ -733,13 +733,13 @@ export default {
   height: 48rpx;
   padding: 0 16rpx;
   border-radius: 12rpx;
-  background-color: #ffffff;
-  border: 2rpx solid #e2e8f0;
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
   margin-right: 16rpx;
 }
 .credit-label {
   font-size: 22rpx;
-  color: #64748b;
+  color: var(--ink-3);
   margin-right: 6rpx;
 }
 .credit-num {
@@ -766,7 +766,7 @@ export default {
 .ai-placeholder {
   flex: 1;
   font-size: 26rpx;
-  color: #94a3b8;
+  color: var(--ink-4);
 }
 .topbar-publish {
   height: 60rpx;
@@ -798,13 +798,13 @@ export default {
 .hero-kicker {
   display: block;
   font-size: 26rpx;
-  color: #64748b;
+  color: var(--ink-3);
 }
 .hero-title {
   display: block;
   font-size: 44rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink);
   margin-top: 8rpx;
   letter-spacing: -0.5rpx;
 }
@@ -815,8 +815,8 @@ export default {
   height: 88rpx;
   margin-top: 22rpx;
   padding: 0 12rpx 0 18rpx;
-  background-color: #ffffff;
-  border: 2rpx solid #e2e8f0;
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
   border-radius: 20rpx;
   box-sizing: border-box;
 }
@@ -827,15 +827,15 @@ export default {
 .ai-input {
   flex: 1;
   font-size: 28rpx;
-  color: #0f172a;
+  color: var(--ink);
 }
 .ai-ph {
-  color: #94a3b8;
+  color: var(--ink-4);
   font-size: 26rpx;
 }
 .ai-clear {
   font-size: 24rpx;
-  color: #94a3b8;
+  color: var(--ink-4);
   padding: 0 10rpx;
 }
 .intent-row {
@@ -851,10 +851,10 @@ export default {
   margin-right: 12rpx;
   margin-bottom: 10rpx;
   border-radius: 16rpx;
-  background-color: #ffffff;
-  border: 2rpx solid #e2e8f0;
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
   font-size: 24rpx;
-  color: #64748b;
+  color: var(--ink-3);
 }
 
 /* ============ 统计卡 ============ */
@@ -868,8 +868,8 @@ export default {
   gap: 16rpx;
 }
 .stat-card {
-  background-color: #ffffff;
-  border: 2rpx solid #e2e8f0;
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
   border-radius: 20rpx;
   padding: 22rpx 20rpx;
   box-sizing: border-box;
@@ -879,17 +879,17 @@ export default {
   display: block;
   font-size: 40rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink);
   line-height: 1.1;
 }
 .stat-num-dim {
   font-size: 28rpx;
-  color: #94a3b8;
+  color: var(--ink-4);
 }
 .stat-label {
   display: block;
   font-size: 22rpx;
-  color: #64748b;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 
@@ -900,7 +900,7 @@ export default {
   align-items: center;
   margin: 20rpx 32rpx 0;
   padding: 18rpx 22rpx;
-  background-color: #fff8ee;
+  background-color: var(--accent-soft);
   border-radius: 18rpx;
 }
 .notice-tag {
@@ -943,16 +943,16 @@ export default {
 .section-title {
   font-size: 30rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink);
 }
 .section-count {
   margin-left: auto;
   font-size: 22rpx;
-  color: #94a3b8;
+  color: var(--ink-4);
 }
 .section-empty {
   font-size: 23rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   padding: 16rpx 8rpx;
 }
 
@@ -967,7 +967,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: var(--card);
   border: 2rpx solid rgba(226, 232, 240, 0.9);
   border-radius: 20rpx;
   padding: 22rpx 24rpx;
@@ -992,7 +992,7 @@ export default {
   width: 64rpx;
   height: 64rpx;
   border-radius: 18rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   color: #4c6fff;
   display: flex;
   align-items: center;
@@ -1009,7 +1009,7 @@ export default {
   display: block;
   font-size: 28rpx;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1031,13 +1031,13 @@ export default {
 }
 .row-meta-text {
   font-size: 22rpx;
-  color: #64748b;
+  color: var(--ink-3);
 }
 .row-price {
   margin-left: 16rpx;
   font-size: 34rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink);
   letter-spacing: -0.5rpx;
   font-variant-numeric: tabular-nums;
   flex: none;
@@ -1049,7 +1049,7 @@ export default {
   flex-direction: column;
 }
 .mcard {
-  background-color: #ffffff;
+  background-color: var(--card);
   border: 2rpx solid rgba(226, 232, 240, 0.9);
   border-radius: 24rpx;
   padding: 24rpx 26rpx;
@@ -1073,7 +1073,7 @@ export default {
   min-width: 0;
   font-size: 30rpx;
   font-weight: 650;
-  color: #0f172a;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1090,7 +1090,7 @@ export default {
   align-items: center;
   margin-top: 12rpx;
   font-size: 23rpx;
-  color: #64748b;
+  color: var(--ink-3);
 }
 .mcard-dot {
   margin: 0 10rpx;
@@ -1102,12 +1102,12 @@ export default {
   align-items: center;
   margin-top: 18rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #f1f5f9;
+  border-top: 2rpx solid var(--bg);
 }
 .mcard-price {
   font-size: 38rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink);
   letter-spacing: -0.5rpx;
   font-variant-numeric: tabular-nums;
 }
@@ -1116,7 +1116,7 @@ export default {
   height: 56rpx;
   padding: 0 26rpx;
   border-radius: 999rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1129,7 +1129,7 @@ export default {
 
 /* ============ 骨架屏 ============ */
 .sk-card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border: 2rpx solid rgba(226, 232, 240, 0.9);
   border-radius: 24rpx;
   padding: 24rpx 26rpx;
@@ -1157,7 +1157,7 @@ export default {
   justify-content: space-between;
   margin-top: 18rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #f1f5f9;
+  border-top: 2rpx solid var(--bg);
 }
 .sk-pill {
   width: 104rpx;
@@ -1177,7 +1177,7 @@ export default {
   display: none;
 }
 .aside-card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border: 2rpx solid #e6ebf5;
   border-radius: 20rpx;
   padding: 22rpx 24rpx;
@@ -1193,7 +1193,7 @@ export default {
 .aside-title {
   font-size: 26rpx;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink);
 }
 .aside-more {
   font-size: 22rpx;
@@ -1212,7 +1212,7 @@ export default {
   -webkit-line-clamp: 3;
   overflow: hidden;
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.65;
   margin-top: 8rpx;
 }
@@ -1230,7 +1230,7 @@ export default {
 }
 .aside-cat + .aside-cat,
 .aside-link + .aside-link {
-  border-top: 2rpx solid #f1f5f9;
+  border-top: 2rpx solid var(--bg);
 }
 .aside-cat-ico {
   color: #4c6fff;
@@ -1238,24 +1238,24 @@ export default {
 }
 .aside-cat-name {
   font-size: 24rpx;
-  color: #334155;
+  color: var(--ink-2);
 }
 .aside-cat-count {
   margin-left: auto;
   font-size: 22rpx;
-  color: #6b7280;
-  background-color: #f1f5f9;
+  color: var(--ink-3);
+  background-color: var(--bg);
   border-radius: 999rpx;
   padding: 2rpx 14rpx;
 }
 .aside-link-text {
   font-size: 24rpx;
-  color: #334155;
+  color: var(--ink-2);
 }
 .aside-link-arrow {
   margin-left: auto;
   font-size: 26rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 @media screen and (min-width: 1280px) {
   .list {
@@ -1281,8 +1281,8 @@ export default {
     grid-template-columns: repeat(4, 1fr);
     gap: 0;
     padding: 14rpx 0;
-    background-color: #ffffff;
-    border: 2rpx solid #e2e8f0;
+    background-color: var(--card);
+    border: 2rpx solid var(--line);
     border-radius: 20rpx;
     box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
   }
@@ -1308,7 +1308,7 @@ export default {
   .stat-label {
     margin-top: 2rpx;
     font-size: 19rpx;
-    color: #6b7280;
+    color: var(--ink-3);
   }
   .hero-title {
     font-size: 38rpx;

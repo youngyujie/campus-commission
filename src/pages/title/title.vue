@@ -151,7 +151,7 @@ export default {
 <style scoped>
 .title-page {
   min-height: 100vh;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
 }
 .hero {
   margin: 8rpx 32rpx 0;
@@ -194,7 +194,7 @@ export default {
   padding: 28rpx 32rpx 60rpx;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   box-shadow: 0 14rpx 32rpx -14rpx rgba(15, 23, 42, 0.14), 0 4rpx 10rpx rgba(15, 23, 42, 0.04);
@@ -206,7 +206,7 @@ export default {
   display: block;
   font-size: 27rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 20rpx;
 }
 .prog {
@@ -221,7 +221,7 @@ export default {
 }
 .prog-label {
   font-size: 23rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .prog-val {
   font-size: 22rpx;
@@ -231,7 +231,7 @@ export default {
 .bar {
   height: 12rpx;
   border-radius: 999rpx;
-  background-color: #eef1f7;
+  background-color: var(--line);
   overflow: hidden;
 }
 .bar-in {
@@ -246,20 +246,20 @@ export default {
 .prog-tip {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 6rpx;
 }
 .section-label {
   display: block;
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin: 0 6rpx 16rpx;
 }
 .tcard {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 26rpx;
   padding: 24rpx;
   margin-bottom: 18rpx;
@@ -309,36 +309,36 @@ export default {
 }
 .tag-cur {
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 .tag-got {
   color: #17977f;
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
 }
 .tag-lock {
-  color: #9aa0b4;
+  color: var(--ink-4);
   background-color: #f1f3f9;
 }
 .tcard-desc {
   display: block;
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 .tcard-path {
   margin-top: 12rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 12rpx;
   padding: 12rpx 14rpx;
 }
 .tcard-path-label {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-right: 8rpx;
 }
 .tcard-path-text {
   font-size: 21rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.5;
 }
 .tcard-btn {
@@ -366,7 +366,7 @@ export default {
 }
 .note-text {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   line-height: 1.6;
 }
 </style>

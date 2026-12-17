@@ -116,7 +116,7 @@ export default {
 <style scoped>
 .avatars-page {
   min-height: 100vh;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
 }
 .preview {
   padding: 20rpx 32rpx 6rpx;
@@ -136,7 +136,7 @@ export default {
   height: 260rpx;
   border-radius: 40rpx;
   overflow: hidden;
-  background-color: #eef1f7;
+  background-color: var(--line);
   box-shadow: 0 40rpx 46rpx -18rpx rgba(0, 0, 0, 0.55), 0 16rpx 24rpx -12rpx rgba(0, 0, 0, 0.4);
   transform: translateY(-18rpx);
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -170,7 +170,7 @@ export default {
 }
 .preview-tip {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 30rpx;
 }
 .body {
@@ -190,7 +190,7 @@ export default {
   border-radius: 22rpx;
   overflow: visible;
   margin-bottom: 34rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   box-shadow: 0 8rpx 20rpx rgba(15, 23, 42, 0.08);
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -231,12 +231,12 @@ export default {
 .empty-title {
   font-size: 28rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-top: 20rpx;
 }
 .empty-desc {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   text-align: center;
   line-height: 1.6;
   margin-top: 12rpx;

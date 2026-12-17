@@ -89,6 +89,17 @@
         </view>
       </view>
 
+      <!-- 深色模式 -->
+      <view class="card switch-card">
+        <view class="row between">
+          <view class="col flex1">
+            <text class="switch-title">深色模式</text>
+            <text class="switch-sub">{{ isDark ? '当前为夜间主题，护眼省电' : '当前为浅色主题，白天更清晰' }}</text>
+          </view>
+          <switch :checked="isDark" color="#4C6FFF" @change="onToggleTheme" />
+        </view>
+      </view>
+
       <!-- 我的资料：点一行改一项，弹层里改，不占主页空间 -->
       <view class="card">
         <view class="row between">
@@ -366,6 +377,7 @@ import TaskCard from '../../components/TaskCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import { creditLevel, SKILL_TAGS, SKILL_TAG_MAX_LEN, SKILL_TAG_MAX_COUNT } from '../../utils/constants.js'
 import { copyText } from '../../utils/feedback.js'
+import { isDark, applyTheme } from '../../utils/theme.js'
 import { pickImage as pickImageFile, pickFiles, compressImage, toAvatarDataUrl, persistImage } from '../../utils/file.js'
 import {
   currentUser,
@@ -402,6 +414,7 @@ export default {
     return {
       statusBarHeight: 0,
       isDesktop: false,
+      isDark: isDark(),
       unread: 0,
       viewedTick: 0,
       sheet: '',
@@ -518,6 +531,13 @@ export default {
       this.unread = unreadCount()
       // 从详情页返回时刷新浏览记录条数
       this.viewedTick++
+    },
+    onToggleTheme(e) {
+      const t = applyTheme(e.detail.value ? 'dark' : 'light')
+      this.isDark = t === 'dark'
+      // #ifdef H5
+      try { document.title = t === 'dark' ? '🌙 校园委托' : '校园委托' } catch (err) {}
+      // #endif
     },
     onAccepting(e) {
       toggleAccepting()
@@ -878,7 +898,7 @@ export default {
 
 <style scoped>
 .hero {
-  background: linear-gradient(180deg, #eef1ff 0%, #f6f8ff 52%, #f5f7fb 100%);
+  background: linear-gradient(180deg, var(--primary-soft) 0%, var(--card) 52%, var(--bg) 100%);
   padding: 0 32rpx 32rpx;
   border-bottom-left-radius: 40rpx;
   border-bottom-right-radius: 40rpx;
@@ -893,12 +913,12 @@ export default {
 .hero-page-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .hero-edit {
   font-size: 23rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 8rpx 20rpx;
   border-radius: 999rpx;
 }
@@ -921,7 +941,7 @@ export default {
 .p-name {
   font-size: 34rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   margin-right: 10rpx;
 }
 .p-level {
@@ -945,7 +965,7 @@ export default {
 }
 .p-sub {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 8rpx;
 }
 .p-credit {
@@ -961,15 +981,15 @@ export default {
 }
 .p-credit-label {
   font-size: 18rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 4rpx;
 }
 .stats {
   display: flex;
   flex-direction: row;
   margin-top: 30rpx;
-  background-color: #ffffff;
-  border: 2rpx solid #e6ebf5;
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
   box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
   border-radius: 24rpx;
   padding: 22rpx 0;
@@ -983,19 +1003,19 @@ export default {
 .stat-num {
   font-size: 32rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.1;
 }
 .stat-label {
   font-size: 19rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 .body {
   padding: 24rpx 32rpx 200rpx;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 24rpx;
@@ -1009,11 +1029,11 @@ export default {
 .switch-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .switch-sub {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
   line-height: 1.45;
 }
@@ -1021,7 +1041,7 @@ export default {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 16rpx;
 }
 .mb-0 {
@@ -1041,7 +1061,7 @@ export default {
   width: 42rpx;
   height: 42rpx;
   border-radius: 50%;
-  background-color: #ffffff;
+  background-color: var(--card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1054,7 +1074,7 @@ export default {
 /* 资料行 */
 .info-copy-hint {
   font-size: 18rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: 10rpx;
   flex: none;
 }
@@ -1071,24 +1091,24 @@ export default {
 .info-label {
   width: 150rpx;
   font-size: 26rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   font-weight: 600;
 }
 .info-value {
   flex: 1;
   font-size: 25rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   text-align: right;
   margin-right: 10rpx;
 }
 .info-arrow {
   font-size: 30rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
   margin-left: 6rpx;
 }
 .tag-count {
   font-size: 21rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .tag-wrap {
   display: flex;
@@ -1105,8 +1125,8 @@ export default {
   margin-right: 12rpx;
   margin-bottom: 12rpx;
   border-radius: 999rpx;
-  border: 2rpx solid #edeff6;
-  background-color: #f7f8fc;
+  border: 2rpx solid var(--line);
+  background-color: var(--bg);
   flex-shrink: 0;
 }
 .tag-picked {
@@ -1119,7 +1139,7 @@ export default {
 }
 .tag-text {
   font-size: 23rpx;
-  color: #6b7080;
+  color: var(--ink-3);
   font-weight: 600;
 }
 .tag-text-picked {
@@ -1145,7 +1165,7 @@ export default {
   padding: 0 28rpx;
   margin-left: 14rpx;
   border-radius: 16rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1164,7 +1184,7 @@ export default {
 .skill {
   font-size: 22rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
   margin-right: 10rpx;
@@ -1173,13 +1193,13 @@ export default {
 .empty-tip {
   display: block;
   font-size: 22rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 14rpx;
 }
 .bio {
   display: block;
   font-size: 25rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.6;
 }
 .tabs {
@@ -1190,13 +1210,13 @@ export default {
 }
 .tab {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 600;
   padding: 12rpx 18rpx;
   border-radius: 999rpx;
   margin-right: 10rpx;
   margin-bottom: 10rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 .tab-on {
   background-color: #4c6fff;
@@ -1217,7 +1237,7 @@ export default {
 .rv-name {
   font-size: 25rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
 }
 .rv-stars {
   font-size: 22rpx;
@@ -1232,7 +1252,7 @@ export default {
 .rv-tag {
   font-size: 19rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   margin-right: 8rpx;
@@ -1241,25 +1261,25 @@ export default {
 .rv-text {
   display: block;
   font-size: 24rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.55;
   margin-top: 10rpx;
 }
 .work-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .work-desc {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.55;
   margin-top: 8rpx;
 }
 .work-link {
   margin-top: 14rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 12rpx;
   padding: 12rpx 16rpx;
 }
@@ -1277,11 +1297,11 @@ export default {
 }
 .add-work-text {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .reply {
   margin-top: 14rpx;
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
   border-radius: 12rpx;
   padding: 14rpx 16rpx;
 }
@@ -1291,7 +1311,7 @@ export default {
   line-height: 1.5;
 }
 .menu {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   overflow: hidden;
   margin-top: 8rpx;
@@ -1302,7 +1322,7 @@ export default {
   flex-direction: row;
   align-items: center;
   padding: 28rpx;
-  border-bottom: 2rpx solid #f2f4fa;
+  border-bottom: 2rpx solid var(--bg);
 }
 .menu-item:last-child {
   border-bottom: none;
@@ -1314,12 +1334,12 @@ export default {
 .menu-label {
   flex: 1;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   font-weight: 600;
 }
 .menu-arrow {
   font-size: 30rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
 }
 .mask {
   position: fixed;
@@ -1334,7 +1354,7 @@ export default {
 }
 .sheet {
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-top-left-radius: 32rpx;
   border-top-right-radius: 32rpx;
   padding: 36rpx 32rpx;
@@ -1345,44 +1365,44 @@ export default {
   display: block;
   font-size: 32rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 24rpx;
 }
 .label {
   display: block;
   font-size: 24rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 .input {
   height: 84rpx;
   line-height: 84rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 22rpx;
   font-size: 27rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .textarea {
   width: 100%;
   height: 150rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 25rpx;
 }
 .btn-text-dark {
   font-size: 26rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .btn-text-white {
   font-size: 26rpx;
@@ -1413,7 +1433,7 @@ export default {
 }
 .avatar-upload-hint {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 4rpx;
 }
 .avatars {
@@ -1425,7 +1445,7 @@ export default {
   width: 76rpx;
   height: 76rpx;
   border-radius: 50%;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1436,13 +1456,13 @@ export default {
 }
 .avatar-opt-on {
   border-color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 .avatar-opt-emoji {
   font-size: 38rpx;
 }
 .warn-card {
-  background-color: #fff8ee;
+  background-color: var(--accent-soft);
   box-shadow: none;
 }
 .warn-title {
@@ -1469,7 +1489,7 @@ export default {
   background-color: #ff8a3d;
 }
 .mini-soft {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 .mini-btn-text {
   font-size: 22rpx;
@@ -1489,13 +1509,13 @@ export default {
 }
 .dep-label {
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-left: 10rpx;
 }
 .dep-tip {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 14rpx;
   line-height: 1.5;
 }
@@ -1507,7 +1527,7 @@ export default {
 .quick-chip {
   font-size: 23rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 10rpx 24rpx;
   border-radius: 999rpx;
   margin-right: 12rpx;
@@ -1540,7 +1560,7 @@ export default {
 .hist-panel {
   width: 100%;
   max-width: 340px;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 20px;
   padding: 22px 20px 16px;
   box-sizing: border-box;
@@ -1549,13 +1569,13 @@ export default {
   display: block;
   font-size: 17px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
   text-align: center;
 }
 .hist-sub {
   display: block;
   font-size: 11.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   text-align: center;
   margin-top: 6px;
   margin-bottom: 14px;
@@ -1582,7 +1602,7 @@ export default {
 .hist-empty-text {
   display: block;
   font-size: 12.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   text-align: center;
   line-height: 1.7;
 }
@@ -1590,7 +1610,7 @@ export default {
   margin-top: 12px;
   height: 42px;
   border-radius: 12px;
-  background-color: #F1F3FA;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1598,7 +1618,7 @@ export default {
 .hist-close-text {
   font-size: 14px;
   font-weight: 700;
-  color: #6B7080;
+  color: var(--ink-3);
 }
 
 /* ============================================================

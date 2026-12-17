@@ -130,7 +130,7 @@ export default {
   margin-top: 12rpx;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -140,11 +140,11 @@ export default {
   display: block;
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 18rpx;
 }
 .ann {
-  border-top: 2rpx solid #f2f4fa;
+  border-top: 2rpx solid var(--bg);
   padding-top: 18rpx;
   margin-top: 18rpx;
 }
@@ -156,17 +156,17 @@ export default {
 .ann-title {
   font-size: 25rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .ann-time {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: 10rpx;
 }
 .ann-body {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.6;
   margin-top: 8rpx;
 }
@@ -174,7 +174,7 @@ export default {
   width: 40rpx;
   height: 40rpx;
   border-radius: 50%;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -188,7 +188,7 @@ export default {
 .rule-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   flex: 1;
 }
 .items {
@@ -201,18 +201,18 @@ export default {
 }
 .item-dot {
   font-size: 24rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-right: 10rpx;
   line-height: 1.6;
 }
 .item-text {
   flex: 1;
   font-size: 23rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.65;
 }
 .faq {
-  border-top: 2rpx solid #f2f4fa;
+  border-top: 2rpx solid var(--bg);
   padding-top: 20rpx;
   margin-top: 20rpx;
 }
@@ -224,18 +224,18 @@ export default {
 .faq-q {
   font-size: 25rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.5;
 }
 .faq-arrow {
   font-size: 30rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: 14rpx;
 }
 .faq-a {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.65;
   margin-top: 12rpx;
 }
@@ -245,6 +245,6 @@ export default {
 }
 .footer-text {
   font-size: 20rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
 }
 </style>

@@ -218,7 +218,7 @@ export default {
   padding: 24rpx 32rpx 40rpx;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -228,7 +228,7 @@ export default {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 14rpx;
 }
 .mb-0 {
@@ -236,13 +236,13 @@ export default {
 }
 .wallet-hint {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .wallet-row {
   display: flex;
   flex-direction: row;
   margin-top: 22rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 20rpx;
   padding: 24rpx 0;
 }
@@ -255,7 +255,7 @@ export default {
 .w-num {
   font-size: 34rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.1;
   letter-spacing: -0.5rpx;
 }
@@ -267,7 +267,7 @@ export default {
 }
 .w-label {
   font-size: 19rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 8rpx;
 }
 .ledger {
@@ -276,7 +276,7 @@ export default {
 .ledger-title {
   display: block;
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 8rpx;
 }
 .lg {
@@ -284,7 +284,7 @@ export default {
   flex-direction: row;
   align-items: center;
   padding: 18rpx 0;
-  border-bottom: 2rpx solid #f2f4fa;
+  border-bottom: 2rpx solid var(--bg);
 }
 .lg-icon {
   width: 56rpx;
@@ -297,24 +297,24 @@ export default {
   flex-shrink: 0;
 }
 .lg-in {
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
 }
 .lg-out {
-  background-color: #fff2e8;
+  background-color: var(--accent-soft);
 }
 .lg-icon-text {
   font-size: 26rpx;
   font-weight: 700;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .lg-title {
   font-size: 24rpx;
-  color: #14161f;
+  color: var(--ink);
   font-weight: 600;
 }
 .lg-time {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 4rpx;
 }
 .lg-amt {
@@ -339,7 +339,7 @@ export default {
 .lg-empty {
   display: block;
   font-size: 22rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   padding: 20rpx 0;
 }
 
@@ -355,13 +355,13 @@ export default {
 }
 .dep-label {
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-left: 10rpx;
 }
 .dep-tip {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 14rpx;
   line-height: 1.5;
 }
@@ -375,7 +375,7 @@ export default {
   margin-left: 16rpx;
 }
 .mini-soft {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 .mini-btn-text {
   font-size: 22rpx;
@@ -399,7 +399,7 @@ export default {
 }
 .sheet {
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-top-left-radius: 32rpx;
   border-top-right-radius: 32rpx;
   padding: 36rpx 32rpx;
@@ -410,40 +410,40 @@ export default {
   display: block;
   font-size: 32rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 .sheet-hint {
   display: block;
   font-size: 21rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-bottom: 24rpx;
 }
 .label {
   display: block;
   font-size: 24rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 .input {
   height: 84rpx;
   line-height: 84rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 22rpx;
   font-size: 27rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 25rpx;
 }
 .btn-text-dark {
   font-size: 26rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .btn-text-white {
   font-size: 26rpx;
@@ -458,7 +458,7 @@ export default {
 .quick-chip {
   font-size: 23rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 10rpx 24rpx;
   border-radius: 999rpx;
   margin-right: 12rpx;

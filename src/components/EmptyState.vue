@@ -38,12 +38,12 @@ export default {
 .empty-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
   margin-top: 20rpx;
 }
 .empty-desc {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 10rpx;
   text-align: center;
   line-height: 1.6;
@@ -53,7 +53,7 @@ export default {
   height: 72rpx;
   padding: 0 36rpx;
   border-radius: 999rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;

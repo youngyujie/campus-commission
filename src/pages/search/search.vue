@@ -212,14 +212,14 @@ export default {
 <style scoped>
 .search-page {
   min-height: 100vh;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
 }
 .sbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: #ffffff;
-  border-bottom: 2rpx solid #eef1f7;
+  background-color: var(--card);
+  border-bottom: 2rpx solid var(--line);
 }
 .sbar-inner {
   display: flex;
@@ -232,7 +232,7 @@ export default {
 .sbar-back {
   width: 60rpx;
   font-size: 46rpx;
-  color: #14161f;
+  color: var(--ink);
   text-align: center;
   line-height: 46rpx;
   margin-top: -6rpx;
@@ -256,15 +256,15 @@ export default {
 .sbar-input {
   flex: 1;
   font-size: 28rpx;
-  color: #14161f;
+  color: var(--ink);
 }
 .ph {
-  color: #9aa0b4;
+  color: var(--ink-4);
   font-size: 26rpx;
 }
 .sbar-clear {
   font-size: 24rpx;
-  color: #9aa0b4;
+  color: var(--ink-4);
   padding: 0 8rpx;
 }
 .sbar-btn {
@@ -290,11 +290,11 @@ export default {
 .block-title {
   font-size: 28rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
 }
 .block-clear {
   font-size: 22rpx;
-  color: #9aa0b4;
+  color: var(--ink-4);
 }
 .chips {
   display: flex;
@@ -303,8 +303,8 @@ export default {
 }
 .chip {
   font-size: 24rpx;
-  color: #4a4f63;
-  background-color: #ffffff;
+  color: var(--ink-2);
+  background-color: var(--card);
   border: 2rpx solid #eceff6;
   border-radius: 999rpx;
   padding: 12rpx 22rpx;
@@ -313,7 +313,7 @@ export default {
   box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.04);
 }
 .chip:active {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border-color: #c9d5ff;
 }
 .chip-cat {
@@ -321,7 +321,7 @@ export default {
   font-weight: 600;
 }
 .hot-list {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 6rpx 24rpx;
   box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.05);
@@ -340,7 +340,7 @@ export default {
   width: 40rpx;
   font-size: 26rpx;
   font-weight: 800;
-  color: #b6bac9;
+  color: var(--ink-4);
   text-align: center;
   margin-right: 14rpx;
 }
@@ -349,17 +349,17 @@ export default {
 }
 .hot-text {
   font-size: 27rpx;
-  color: #14161f;
+  color: var(--ink);
 }
 .result-head {
   padding: 4rpx 4rpx 18rpx;
 }
 .result-count {
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .rcard {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 24rpx 26rpx;
   margin-bottom: 20rpx;
@@ -378,7 +378,7 @@ export default {
 }
 .rcard-cat {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .rcard-status {
   font-size: 21rpx;
@@ -388,13 +388,13 @@ export default {
   display: block;
   font-size: 30rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-top: 8rpx;
 }
 .rcard-desc {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 .rcard-foot {
@@ -408,7 +408,7 @@ export default {
 }
 .rcard-meta {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .rcard-price {
   font-size: 30rpx;

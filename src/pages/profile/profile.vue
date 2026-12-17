@@ -517,7 +517,7 @@ export default {
   margin-right: 16rpx;
 }
 .h-btn-primary {
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 .h-btn-text-ghost {
   font-size: 26rpx;
@@ -533,7 +533,7 @@ export default {
   padding: 24rpx 32rpx 180rpx;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -543,13 +543,13 @@ export default {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 14rpx;
 }
 .bio {
   display: block;
   font-size: 25rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.6;
 }
 .skills {
@@ -561,7 +561,7 @@ export default {
 .skill {
   font-size: 22rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
   margin-right: 10rpx;
@@ -575,13 +575,13 @@ export default {
 }
 .tab {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 600;
   padding: 12rpx 18rpx;
   border-radius: 999rpx;
   margin-right: 10rpx;
   margin-bottom: 10rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 .tab-on {
   background-color: #4c6fff;
@@ -602,7 +602,7 @@ export default {
 .rv-name {
   font-size: 25rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
 }
 .rv-stars {
   font-size: 22rpx;
@@ -617,7 +617,7 @@ export default {
 .rv-tag {
   font-size: 19rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   margin-right: 8rpx;
@@ -626,31 +626,31 @@ export default {
 .rv-text {
   display: block;
   font-size: 24rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.55;
   margin-top: 10rpx;
 }
 .rv-time {
   display: block;
   font-size: 19rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
   margin-top: 10rpx;
 }
 .work-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .work-desc {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.55;
   margin-top: 8rpx;
 }
 .work-link {
   margin-top: 14rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 12rpx;
   padding: 12rpx 16rpx;
 }
@@ -674,13 +674,13 @@ export default {
 }
 .wallet-hint {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .wallet-row {
   display: flex;
   flex-direction: row;
   margin-top: 22rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 20rpx;
   padding: 24rpx 0;
 }
@@ -693,7 +693,7 @@ export default {
 .w-num {
   font-size: 34rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.1;
   letter-spacing: -0.5rpx;
 }
@@ -705,7 +705,7 @@ export default {
 }
 .w-label {
   font-size: 19rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 8rpx;
 }
 .ledger {
@@ -714,7 +714,7 @@ export default {
 .ledger-title {
   display: block;
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 8rpx;
 }
 .lg {
@@ -722,7 +722,7 @@ export default {
   flex-direction: row;
   align-items: center;
   padding: 18rpx 0;
-  border-bottom: 2rpx solid #f2f4fa;
+  border-bottom: 2rpx solid var(--bg);
 }
 .lg-icon {
   width: 56rpx;
@@ -735,24 +735,24 @@ export default {
   flex-shrink: 0;
 }
 .lg-in {
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
 }
 .lg-out {
-  background-color: #fff2e8;
+  background-color: var(--accent-soft);
 }
 .lg-icon-text {
   font-size: 26rpx;
   font-weight: 700;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .lg-title {
   font-size: 24rpx;
-  color: #14161f;
+  color: var(--ink);
   font-weight: 600;
 }
 .lg-time {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 4rpx;
 }
 .lg-amt {
@@ -777,7 +777,7 @@ export default {
 .lg-empty {
   display: block;
   font-size: 22rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   padding: 20rpx 0;
   text-align: center;
 }
@@ -794,7 +794,7 @@ export default {
   padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
   background-color: rgba(255, 255, 255, 0.96);
   box-shadow: 0 -8rpx 24rpx rgba(15, 23, 42, 0.08);
-  border-top: 2rpx solid #eef1f7;
+  border-top: 2rpx solid var(--line);
 }
 .bb-btn {
   flex: 1;
@@ -810,7 +810,7 @@ export default {
   filter: brightness(0.96);
 }
 .bb-ghost {
-  background-color: #f1f3fa;
+  background-color: var(--bg);
   margin-right: 16rpx;
   box-shadow: 0 10rpx 22rpx -10rpx rgba(15, 23, 42, 0.3), 0 3rpx 8rpx rgba(15, 23, 42, 0.06);
 }
@@ -821,7 +821,7 @@ export default {
 .bb-ghost-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .bb-primary-text {
   font-size: 28rpx;

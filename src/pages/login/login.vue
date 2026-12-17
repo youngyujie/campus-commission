@@ -613,7 +613,7 @@ export default {
 .brand-name {
   font-size: 19px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
   margin-left: 12px;
   letter-spacing: 1px;
 }
@@ -624,7 +624,7 @@ export default {
   margin-top: 26px;
   font-size: 17px;
   font-weight: 600;
-  color: #4A4F63;
+  color: var(--ink-2);
   letter-spacing: 1.5px;
 }
 
@@ -665,7 +665,7 @@ export default {
 .card {
   position: relative;
   width: 100%;
-  background-color: #FFFFFF;
+  background-color: var(--card);
   background-image: linear-gradient(180deg, #FFFFFF 0%, #F7F8FC 100%);
   border-radius: 26px;
   padding: 38px 42px 26px;
@@ -704,14 +704,14 @@ export default {
   display: block;
   font-size: 26px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
   text-align: center;
   letter-spacing: 2px;
 }
 .card-sub {
   display: block;
   font-size: 12.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   text-align: center;
   margin-top: 10px;
   line-height: 1.6;
@@ -724,8 +724,8 @@ export default {
   height: 52px;
   margin-top: 14px;
   padding: 0 18px;
-  background-color: #FFFFFF;
-  border: 1.5px solid #EDEFF6;
+  background-color: var(--card);
+  border: 1.5px solid var(--line);
   border-radius: 14px;
   box-sizing: border-box;
 }
@@ -733,10 +733,10 @@ export default {
   flex: 1;
   height: 52px;
   font-size: 14.5px;
-  color: #14161F;
+  color: var(--ink);
 }
 .ph {
-  color: #B6BAC9;
+  color: var(--ink-4);
   font-size: 14px;
 }
 .field-link {
@@ -748,7 +748,7 @@ export default {
 .inline-switch {
   display: block;
   font-size: 12.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 12px;
   text-align: right;
 }
@@ -788,7 +788,7 @@ export default {
 }
 .switch-hint {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .switch-link {
   font-size: 13px;
@@ -842,7 +842,7 @@ export default {
 }
 .agree-text {
   font-size: 11px;
-  color: #B6BAC9;
+  color: var(--ink-4);
   line-height: 1.6;
   text-align: center;
 }
@@ -865,7 +865,7 @@ export default {
 .side-title {
   font-size: 12px;
   font-weight: 700;
-  color: #4A4F63;
+  color: var(--ink-2);
   margin-bottom: 8px;
 }
 .side-art {
@@ -890,7 +890,7 @@ export default {
 .keygate-card {
   width: 100%;
   max-width: 360px;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 18px;
   padding: 26px 22px 20px;
   box-sizing: border-box;
@@ -899,13 +899,13 @@ export default {
   display: block;
   font-size: 18px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
   text-align: center;
 }
 .keygate-desc {
   display: block;
   font-size: 12.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.7;
   margin-top: 10px;
   text-align: center;
@@ -914,11 +914,11 @@ export default {
   height: 48px;
   margin-top: 16px;
   padding: 0 16px;
-  border: 1.5px solid #EDEFF6;
+  border: 1.5px solid var(--line);
   border-radius: 999px;
   font-size: 15px;
-  color: #14161F;
-  background-color: #F7F8FC;
+  color: var(--ink);
+  background-color: var(--bg);
   box-sizing: border-box;
 }
 .keygate-err {
@@ -962,7 +962,7 @@ export default {
 }
 .local-title {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .local-toggle {
   font-size: 12px;
@@ -986,7 +986,7 @@ export default {
   border-radius: 8px;
 }
 .local-item:active {
-  background-color: #EEF1FF;
+  background-color: var(--primary-soft);
 }
 .local-emoji {
   font-size: 14px;
@@ -995,22 +995,22 @@ export default {
 .local-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #4A4F63;
+  color: var(--ink-2);
   flex: 1;
 }
 .local-phone {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--ink-3);
   font-family: Menlo, Consolas, monospace;
 }
 .local-tip {
   display: block;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.6;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid #EDEFF6;
+  border-top: 1px solid var(--line);
 }
 
 /* 演示账号 */
@@ -1023,7 +1023,7 @@ export default {
 }
 .demo-title {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 10px;
 }
 .demo-list {
@@ -1051,7 +1051,7 @@ export default {
 .demo-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #4A4F63;
+  color: var(--ink-2);
 }
 
 
@@ -1073,7 +1073,7 @@ export default {
   position: relative;
   z-index: 2;
   margin: -44px 16px 0;
-  background-color: #FFFFFF;
+  background-color: var(--card);
   background-image: linear-gradient(180deg, #FFFFFF 0%, #FBFCFE 100%);
   border-radius: 26px;
   padding: 26px 22px 20px;
@@ -1109,7 +1109,7 @@ export default {
   display: block;
   font-size: 21px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
   text-align: center;
   letter-spacing: 1.5px;
   margin-bottom: 4px;
@@ -1121,19 +1121,19 @@ export default {
   height: 52px;
   margin-top: 14px;
   padding: 0 18px;
-  border: 1.5px solid #EDEFF6;
+  border: 1.5px solid var(--line);
   border-radius: 999px;
-  background-color: #F7F8FC;
+  background-color: var(--bg);
   box-sizing: border-box;
 }
 .m-input {
   flex: 1;
   height: 52px;
   font-size: 14.5px;
-  color: #14161F;
+  color: var(--ink);
 }
 .m-ph {
-  color: #B6BAC9;
+  color: var(--ink-4);
   font-size: 14px;
 }
 .m-link {
@@ -1146,7 +1146,7 @@ export default {
   display: block;
   text-align: right;
   font-size: 12.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 12px;
 }
 .m-err {
@@ -1185,7 +1185,7 @@ export default {
 }
 .m-agree-text {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .m-agree-link {
   color: #4C6FFF;
@@ -1233,7 +1233,7 @@ export default {
 }
 .m-switch-hint {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .m-switch-link {
   font-size: 13px;
@@ -1249,7 +1249,7 @@ export default {
 }
 .m-demo-title {
   font-size: 11.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 10px;
 }
 .m-demo-list {
@@ -1267,7 +1267,7 @@ export default {
   margin: 0 5px 8px;
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid #EDEFF6;
+  border: 1px solid var(--line);
 }
 .m-demo-emoji {
   font-size: 13px;
@@ -1276,7 +1276,7 @@ export default {
 .m-demo-name {
   font-size: 12px;
   font-weight: 600;
-  color: #4A4F63;
+  color: var(--ink-2);
 }
 
 /* 窄屏时桌面样式不再生效，这里只兜底 */
@@ -1290,7 +1290,7 @@ export default {
 .switch-sep,
 .m-switch-sep {
   font-size: 13px;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin: 0 6px;
 }
 .submit-dim,
@@ -1315,7 +1315,7 @@ export default {
 .reset-sheet {
   width: 100%;
   max-width: 520px;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
   padding: 22px 20px calc(22px + env(safe-area-inset-bottom));
@@ -1326,12 +1326,12 @@ export default {
   display: block;
   font-size: 18px;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
 }
 .reset-sub {
   display: block;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin: 6px 0 16px;
 }
 .reset-field {
@@ -1339,11 +1339,11 @@ export default {
 }
 .reset-input {
   height: 46px;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   border-radius: 12px;
   padding: 0 14px;
   font-size: 14px;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .reset-err {
@@ -1369,13 +1369,13 @@ export default {
   transform: translateY(1px) scale(0.99);
 }
 .reset-btn-ghost {
-  background-color: #f1f3fa;
+  background-color: var(--bg);
   margin-right: 12px;
 }
 .reset-btn-ghost-text {
   font-size: 15px;
   font-weight: 700;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .reset-btn-primary {
   background-image: linear-gradient(135deg, #4c6fff, #3a5be0);

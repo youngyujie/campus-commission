@@ -765,7 +765,7 @@ export default {
   padding: 20rpx 32rpx 0;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -778,13 +778,13 @@ export default {
   margin-bottom: 0;
 }
 .urgent {
-  background-color: #fff2e8;
+  background-color: var(--accent-soft);
   color: #ff8a3d;
   margin-left: 8rpx;
 }
 .anon-pill {
   background-color: #f1f2f6;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .steps {
   display: flex;
@@ -828,7 +828,7 @@ export default {
 }
 .step-label {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 12rpx;
 }
 .step-label-on {
@@ -843,7 +843,7 @@ export default {
 }
 .cancel-tip-text {
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .reject-tip {
   margin-top: 16rpx;
@@ -876,7 +876,7 @@ export default {
   display: block;
   font-size: 38rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.4;
   margin-top: 20rpx;
   letter-spacing: -0.6rpx;
@@ -884,13 +884,13 @@ export default {
 .main-desc {
   display: block;
   font-size: 27rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.68;
   margin-top: 16rpx;
 }
 .goods {
   margin-top: 22rpx;
-  background-color: #fff8ee;
+  background-color: var(--accent-soft);
   border-radius: 16rpx;
   padding: 20rpx;
 }
@@ -919,7 +919,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 12rpx;
   padding: 12rpx 16rpx;
   margin-bottom: 8rpx;
@@ -931,7 +931,7 @@ export default {
 .proof-name {
   flex: 1;
   font-size: 22rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .goods-hint {
   display: block;
@@ -945,11 +945,11 @@ export default {
   align-items: flex-end;
   margin-top: 26rpx;
   padding-top: 24rpx;
-  border-top: 2rpx solid #f2f4fa;
+  border-top: 2rpx solid var(--bg);
 }
 .reward-label {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .reward-num {
   font-size: 48rpx;
@@ -970,12 +970,12 @@ export default {
 }
 .info-key {
   font-size: 21rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-right: 12rpx;
 }
 .info-val {
   font-size: 23rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   font-weight: 600;
 }
 .order-no-row {
@@ -984,26 +984,26 @@ export default {
   align-items: center;
   padding: 16rpx 0 4rpx;
   margin-top: 6rpx;
-  border-top: 2rpx solid #f1f5f9;
+  border-top: 2rpx solid var(--bg);
 }
 .order-no-key {
   font-size: 22rpx;
-  color: #94a3b8;
+  color: var(--ink-4);
 }
 .order-no-val {
   font-size: 22rpx;
-  color: #64748b;
+  color: var(--ink-3);
   margin-left: 14rpx;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .order-no-copy {
   font-size: 18rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: auto;
 }
 .deposit-line {
   margin-top: 20rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border-radius: 14rpx;
   padding: 14rpx 18rpx;
 }
@@ -1015,19 +1015,19 @@ export default {
 .attach {
   margin-top: 24rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #f2f4fa;
+  border-top: 2rpx solid var(--bg);
 }
 .attach-title {
   display: block;
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 12rpx;
 }
 .attach-item {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 14rpx;
   padding: 14rpx 18rpx;
   margin-bottom: 10rpx;
@@ -1039,18 +1039,18 @@ export default {
 .attach-name {
   flex: 1;
   font-size: 24rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .attach-size {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: 12rpx;
 }
 .section-title {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 20rpx;
 }
 .person {
@@ -1062,7 +1062,7 @@ export default {
   width: 88rpx;
   height: 88rpx;
   border-radius: 50%;
-  background-color: #f2f4fa;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1072,7 +1072,7 @@ export default {
 .p-name {
   font-size: 29rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-right: 10rpx;
 }
 .p-level {
@@ -1085,7 +1085,7 @@ export default {
 }
 .p-sub {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 .p-credit {
@@ -1101,12 +1101,12 @@ export default {
 }
 .p-credit-label {
   font-size: 18rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 4rpx;
 }
 .escrow {
   margin-top: 18rpx;
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
   border-radius: 12rpx;
   padding: 14rpx 16rpx;
 }
@@ -1121,7 +1121,7 @@ export default {
 .btn-small-text {
   font-size: 24rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .soft-text {
   color: #4c6fff;
@@ -1133,7 +1133,7 @@ export default {
   display: flex;
   flex-direction: row;
   padding: 16rpx 0;
-  border-bottom: 2rpx solid #f7f8fc;
+  border-bottom: 2rpx solid var(--bg);
 }
 .dm-avatar {
   font-size: 30rpx;
@@ -1142,24 +1142,24 @@ export default {
 .dm-name {
   font-size: 22rpx;
   font-weight: 700;
-  color: #4a4f63;
+  color: var(--ink-2);
   margin-right: 10rpx;
 }
 .dm-time {
   font-size: 18rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
 }
 .dm-text {
   display: block;
   font-size: 24rpx;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.55;
   margin-top: 6rpx;
 }
 .dm-empty {
   display: block;
   font-size: 22rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   padding: 24rpx 0;
   text-align: center;
 }
@@ -1172,11 +1172,11 @@ export default {
 .dm-input {
   flex: 1;
   height: 76rpx;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   border-radius: 999rpx;
   padding: 0 24rpx;
   font-size: 25rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .dm-send {
@@ -1200,7 +1200,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
 }
@@ -1211,20 +1211,20 @@ export default {
 .deliver-name {
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .deliver-note {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 .deliver-size {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 4rpx;
 }
 .review {
-  border-top: 2rpx solid #f2f4fa;
+  border-top: 2rpx solid var(--bg);
   padding-top: 20rpx;
   margin-top: 20rpx;
 }
@@ -1235,7 +1235,7 @@ export default {
 .rv-name {
   font-size: 25rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
 }
 .rv-stars {
   font-size: 22rpx;
@@ -1250,7 +1250,7 @@ export default {
 .rv-tag {
   font-size: 19rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   margin-right: 8rpx;
@@ -1259,7 +1259,7 @@ export default {
 .rv-text {
   display: block;
   font-size: 24rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.55;
   margin-top: 10rpx;
 }
@@ -1271,8 +1271,8 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #ffffff;
-  border-top: 2rpx solid #edeff6;
+  background-color: var(--card);
+  border-top: 2rpx solid var(--line);
   padding: 16rpx 32rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   z-index: 80;
@@ -1295,7 +1295,7 @@ export default {
 }
 .act-icon-label {
   font-size: 18rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 4rpx;
 }
 .act-main {
@@ -1315,7 +1315,7 @@ export default {
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 .btn-disabled .act-main-text {
-  color: #9aa0b4;
+  color: var(--ink-4);
 }
 /* 禁用按钮：真不可点 + 下方灰字说明原因（不再弹 toast 复述按钮文字） */
 .act-main-wrap {
@@ -1333,7 +1333,7 @@ export default {
   display: block;
   text-align: center;
   font-size: 19rpx;
-  color: #9aa0b4;
+  color: var(--ink-4);
   margin-top: 8rpx;
   line-height: 1.3;
 }
@@ -1350,7 +1350,7 @@ export default {
 }
 .sheet {
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-top-left-radius: 32rpx;
   border-top-right-radius: 32rpx;
   padding: 36rpx 32rpx;
@@ -1361,17 +1361,17 @@ export default {
   display: block;
   font-size: 32rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 24rpx;
 }
 .sheet-hint {
   display: block;
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 18rpx;
 }
 .dep-box {
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
 }
@@ -1383,12 +1383,12 @@ export default {
 }
 .dep-key {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .dep-val {
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .dep-red {
   color: #f04a4a;
@@ -1396,7 +1396,7 @@ export default {
 .dep-hint {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 14rpx;
   line-height: 1.5;
 }
@@ -1411,12 +1411,12 @@ export default {
 }
 .dep-quick-label {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .dep-chip {
   padding: 8rpx 20rpx;
   border-radius: 999rpx;
-  background-color: #f1f5f9;
+  background-color: var(--bg);
   color: #475569;
   font-size: 22rpx;
   font-weight: 600;
@@ -1424,7 +1424,7 @@ export default {
   transition: all 150ms ease;
 }
 .dep-chip-on {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   color: #4c6fff;
   border-color: #4c6fff;
 }
@@ -1481,31 +1481,31 @@ export default {
   display: block;
   font-size: 24rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 .input {
   height: 84rpx;
   line-height: 84rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 22rpx;
   font-size: 27rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .textarea {
   width: 100%;
   height: 180rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 25rpx;
 }
 .pick-file {
@@ -1519,6 +1519,6 @@ export default {
 }
 .pick-file-text {
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 </style>

@@ -312,8 +312,8 @@ export default {
   box-sizing: border-box;
 }
 .room-hdr {
-  background-color: #ffffff;
-  border-bottom: 2rpx solid #edeff6;
+  background-color: var(--card);
+  border-bottom: 2rpx solid var(--line);
   flex-shrink: 0;
 }
 .room-hdr-bar {
@@ -325,7 +325,7 @@ export default {
 }
 .room-back {
   font-size: 46rpx;
-  color: #14161f;
+  color: var(--ink);
   width: 56rpx;
   line-height: 46rpx;
   margin-top: -6rpx;
@@ -333,12 +333,12 @@ export default {
 .room-title {
   font-size: 29rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   text-align: center;
 }
 .room-sub {
   font-size: 19rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   text-align: center;
   margin-top: 2rpx;
 }
@@ -359,7 +359,7 @@ export default {
 }
 .tip-text {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   background-color: #eef0f6;
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
@@ -377,7 +377,7 @@ export default {
   width: 68rpx;
   height: 68rpx;
   border-radius: 50%;
-  background-color: #f2f4fa;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -392,7 +392,7 @@ export default {
   align-items: flex-end;
 }
 .bubble {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 20rpx;
   padding: 18rpx 22rpx;
   box-shadow: 0 4rpx 14rpx rgba(20, 22, 31, 0.05);
@@ -402,7 +402,7 @@ export default {
 }
 .msg-text {
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.55;
 }
 .msg-text-mine {
@@ -450,7 +450,7 @@ export default {
 }
 .msg-time {
   font-size: 18rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
   margin-top: 6rpx;
 }
 .empty {
@@ -464,7 +464,7 @@ export default {
 }
 .empty-text {
   font-size: 23rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 16rpx;
 }
 .msgs-bottom {
@@ -480,7 +480,7 @@ export default {
 .quick-item {
   font-size: 20rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 8rpx 16rpx;
   border-radius: 999rpx;
   margin-right: 10rpx;
@@ -490,8 +490,8 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
-  border-top: 2rpx solid #edeff6;
+  background-color: var(--card);
+  border-top: 2rpx solid var(--line);
   padding: 16rpx 24rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   flex-shrink: 0;
@@ -503,15 +503,15 @@ export default {
 .input {
   flex: 1;
   height: 76rpx;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   border-radius: 999rpx;
   padding: 0 24rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 25rpx;
 }
 .send-btn {
@@ -530,7 +530,7 @@ export default {
 .send-text {
   font-size: 25rpx;
   font-weight: 700;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .send-btn-on .send-text {
   color: #ffffff;
@@ -539,7 +539,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #fff8ee;
+  background-color: var(--accent-soft);
   padding: 16rpx 24rpx;
   flex-shrink: 0;
 }
@@ -581,7 +581,7 @@ export default {
   color: #ffffff;
 }
 .friend-bar {
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
   padding: 12rpx 24rpx;
   flex-shrink: 0;
 }
@@ -593,15 +593,15 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background-color: #ffffff;
-  border-top: 2rpx solid #edeff6;
+  background-color: var(--card);
+  border-top: 2rpx solid var(--line);
   padding: 28rpx 32rpx;
   padding-bottom: calc(28rpx + env(safe-area-inset-bottom));
   flex-shrink: 0;
 }
 .locked-text {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .locked-btn {
   margin-top: 18rpx;

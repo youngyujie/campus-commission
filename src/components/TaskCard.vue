@@ -129,7 +129,7 @@ export default {
 <style scoped>
 .tc {
   position: relative;
-  background-color: #ffffff;
+  background-color: var(--card);
   border: 2rpx solid rgba(226, 232, 240, 0.9);
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx 32rpx;
@@ -199,7 +199,7 @@ export default {
 .tc-cat {
   margin-left: auto;
   font-size: 22rpx;
-  color: #64748B;
+  color: var(--ink-3);
 }
 
 /* 正文 */
@@ -207,14 +207,14 @@ export default {
   display: block;
   font-size: 32rpx;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--ink);
   line-height: 1.42;
   letter-spacing: -0.2rpx;
 }
 .tc-desc {
   display: -webkit-box;
   font-size: 26rpx;
-  color: #64748B;
+  color: var(--ink-3);
   line-height: 1.55;
   margin-top: 8rpx;
   overflow: hidden;
@@ -231,7 +231,7 @@ export default {
 }
 .tc-meta-item {
   font-size: 22rpx;
-  color: #64748B;
+  color: var(--ink-3);
 }
 .tc-sep {
   font-size: 22rpx;
@@ -251,7 +251,7 @@ export default {
   justify-content: space-between;
   margin-top: 20rpx;
   padding-top: 18rpx;
-  border-top: 2rpx solid #F1F5F9;
+  border-top: 2rpx solid var(--bg);
 }
 .tc-user {
   display: flex;
@@ -262,7 +262,7 @@ export default {
 }
 .tc-name {
   font-size: 24rpx;
-  color: #334155;
+  color: var(--ink-2);
   font-weight: 600;
   margin-left: 10rpx;
   margin-right: 10rpx;
@@ -273,19 +273,19 @@ export default {
 }
 .tc-arrow {
   font-size: 22rpx;
-  color: #94A3B8;
+  color: var(--ink-4);
   margin-left: 8rpx;
   margin-right: 8rpx;
 }
 .tc-taker {
   font-size: 22rpx;
-  color: #64748B;
+  color: var(--ink-3);
   font-weight: 500;
 }
 .tc-credit {
   font-size: 20rpx;
-  color: #64748B;
-  background-color: #F1F5F9;
+  color: var(--ink-3);
+  background-color: var(--bg);
   padding: 4rpx 12rpx;
   border-radius: 12rpx;
   white-space: nowrap;
@@ -298,7 +298,7 @@ export default {
 .tc-item {
   font-size: 20rpx;
   color: #475569;
-  background-color: #F1F5F9;
+  background-color: var(--bg);
   padding: 4rpx 12rpx;
   border-radius: 12rpx;
   margin-right: 12rpx;
@@ -306,7 +306,7 @@ export default {
 .tc-reward {
   font-size: 32rpx;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--ink);
   letter-spacing: -0.4rpx;
 }
 

@@ -55,7 +55,7 @@ export default {
   background-color: transparent;
 }
 .hdr-solid {
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 .hdr-bar {
   display: flex;
@@ -83,7 +83,7 @@ export default {
 .hdr-back-icon {
   font-size: 44rpx;
   line-height: 44rpx;
-  color: #14161f;
+  color: var(--ink);
   margin-top: -6rpx;
   margin-left: -4rpx;
 }
@@ -97,12 +97,12 @@ export default {
 .hdr-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   letter-spacing: -0.5rpx;
 }
 .hdr-sub {
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 2rpx;
 }
 .hdr-right {

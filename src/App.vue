@@ -1,11 +1,14 @@
 <script>
 import { init } from './utils/store.js'
 import { bootstrapOnce } from './utils/sync.js'
+import { initTheme } from './utils/theme.js'
 
 export default {
   onLaunch() {
     // 首次启动写入演示数据（本地缓存，保证首屏立刻有内容）
     init()
+    // 恢复用户的主题偏好（深色 / 浅色）
+    initTheme()
     // 再尝试连后端：连上就切到共享模式，连不上就纯本地
     bootstrapOnce()
   },
@@ -15,13 +18,12 @@ export default {
 </script>
 
 <style>
-/* 只支持浅色：挡住浏览器的「自动深色 / 夜间反色」 */
 html,
 body,
 page,
 #app {
-  color-scheme: only light;
-  background-color: #F7FBF4;
+  color-scheme: light;
+  background-color: var(--bg);
 }
 
 /* ============================================================
@@ -96,10 +98,10 @@ page,
 }
 
 page {
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC',
     'Microsoft YaHei', sans-serif;
-  color: #14161f;
+  color: var(--ink);
   font-size: var(--fs-base, 28rpx);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -459,5 +461,167 @@ page {
     max-width: 860px;
     margin: 0 auto;
   }
+}
+
+/* ============================================================
+   深色模式 · 主题覆盖
+   通过 <html class="cc-dark"> 切换；令牌在变量层整体换值，
+   页面里残留的少量硬编码色用下面的映射兜底。
+   ============================================================ */
+html.cc-dark,
+html.cc-dark body,
+html.cc-dark #app {
+  background-color: #0d1017 !important;
+  color-scheme: dark;
+}
+
+html.cc-dark page,
+html.cc-dark .cc-page {
+  --primary: #7c9bff;
+  --primary-deep: #5b7bff;
+  --primary-soft: rgba(124, 155, 255, 0.16);
+  --accent: #ffab6b;
+  --accent-soft: rgba(255, 171, 107, 0.15);
+  --mint: #3fd9b8;
+  --mint-soft: rgba(63, 217, 184, 0.14);
+  --purple: #a78bff;
+  --purple-soft: rgba(167, 139, 255, 0.16);
+  --pink: #ff8fb6;
+  --pink-soft: rgba(255, 143, 182, 0.14);
+
+  --bg: #0d1017;
+  --card: #171b26;
+  --ink: #eef1f8;
+  --ink-2: #c2c8d8;
+  --ink-3: #9aa2b6;
+  --ink-4: #6f7789;
+  --line: #262b3a;
+
+  --sh-card: 0 8rpx 28rpx rgba(0, 0, 0, 0.28);
+  --sh-float: 0 12rpx 32rpx rgba(0, 0, 0, 0.45);
+  --sh-press: 0 4rpx 14rpx rgba(0, 0, 0, 0.35);
+  --sh-1: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  --sh-2: 0 16rpx 48rpx -24rpx rgba(0, 0, 0, 0.5);
+  --sh-3: 0 32rpx 72rpx -24rpx rgba(0, 0, 0, 0.6);
+}
+
+/* page 元素自身背景（uni-app 的 page 节点） */
+html.cc-dark page {
+  background-color: #0d1017 !important;
+  color: var(--ink) !important;
+}
+
+/* 兜底：令牌化没覆盖到的内联/残留浅色背景（保留彩色按钮） */
+html.cc-dark .cc-page .card,
+html.cc-dark .cc-page .mcard,
+html.cc-dark .cc-page .ucard,
+html.cc-dark .cc-page .person,
+html.cc-dark .cc-page .row,
+html.cc-dark .cc-page .stat-card,
+html.cc-dark .cc-page .info-row,
+html.cc-dark .cc-page .menu-item,
+html.cc-dark .cc-page .hist-item,
+html.cc-dark .cc-page .cat,
+html.cc-dark .cc-page .tpl,
+html.cc-dark .cc-page .bd,
+html.cc-dark .cc-page .quick,
+html.cc-dark .cc-page .chip,
+html.cc-dark .cc-page .tag {
+  background-color: var(--card) !important;
+}
+
+/* 深色下的通用文字色（白字按钮排除） */
+html.cc-dark .cc-page .t-title,
+html.cc-dark .cc-page .section-title,
+html.cc-dark .cc-page .card-title,
+html.cc-dark .cc-page .label,
+html.cc-dark .cc-page .stat-num,
+html.cc-dark .cc-page .dep-num,
+html.cc-dark .cc-page .p-name {
+  color: var(--ink) !important;
+}
+html.cc-dark .cc-page .t-sub,
+html.cc-dark .cc-page .t-body,
+html.cc-dark .cc-page .hint,
+html.cc-dark .cc-page .t-tiny,
+html.cc-dark .cc-page .stat-label,
+html.cc-dark .cc-page .info-label,
+html.cc-dark .cc-page .card-desc,
+html.cc-dark .cc-page .p-sub {
+  color: var(--ink-3) !important;
+}
+
+/* 输入框 / 文本域在深色下可读 */
+html.cc-dark input,
+html.cc-dark textarea,
+html.cc-dark .uni-input-input,
+html.cc-dark .uni-textarea-textarea {
+  color: var(--ink) !important;
+}
+html.cc-dark input::placeholder,
+html.cc-dark textarea::placeholder,
+html.cc-dark .uni-textarea-placeholder {
+  color: var(--ink-4) !important;
+}
+
+/* 分隔线 / 边框统一压暗 */
+html.cc-dark .cc-page .divider,
+html.cc-dark .cc-page .line,
+html.cc-dark .cc-page .border-b {
+  border-color: var(--line) !important;
+}
+
+/* 顶部导航滚动后为深色毛玻璃底 */
+html.cc-dark .cc-page .topbar {
+  background-color: rgba(23, 27, 38, 0.94) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+/* ---------- 登录页（不在 .cc-page 内，单独处理） ---------- */
+html.cc-dark .auth {
+  background-color: #0d1017 !important;
+}
+/* 背景插画：反相 + 转色相，浅蓝校园剪影变夜景 */
+html.cc-dark .auth .bg {
+  filter: invert(0.88) hue-rotate(180deg) brightness(0.62) saturate(0.85) !important;
+}
+html.cc-dark .auth .veil {
+  background-image: linear-gradient(to bottom, rgba(13,16,23,0), rgba(13,16,23,0.72)) !important;
+}
+html.cc-dark .auth .card {
+  background-color: #171b26 !important;
+  background-image: linear-gradient(180deg, #1b2030 0%, #141822 100%) !important;
+  border-color: #2b3140 !important;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,0.04) inset,
+    0 -2px 0 rgba(0,0,0,0.5) inset,
+    0 0 0 1px rgba(255,255,255,0.04),
+    0 0 26px rgba(0,0,0,0.5),
+    0 10px 22px -4px rgba(0,0,0,0.6),
+    0 30px 60px -14px rgba(0,0,0,0.7) !important;
+}
+html.cc-dark .auth .card-title,
+html.cc-dark .auth .side-title { color: #eef1f8 !important; }
+html.cc-dark .auth .card-sub,
+html.cc-dark .auth .slogan,
+html.cc-dark .auth .brand-name,
+html.cc-dark .auth .switch-hint,
+html.cc-dark .auth .agree-text { color: #9aa2b6 !important; }
+html.cc-dark .auth .brand-mark {
+  background: linear-gradient(135deg, #7c9bff 0%, #5b7bff 100%) !important;
+}
+html.cc-dark .auth .brand-mark-text { color: #fff !important; }
+html.cc-dark .auth .field-input {
+  background-color: #0f1320 !important;
+  color: #eef1f8 !important;
+  border-color: #2b3140 !important;
+}
+html.cc-dark .auth .ph { color: #6f7789 !important; }
+html.cc-dark .auth .submit {
+  background: linear-gradient(90deg, #7c9bff 0%, #5b7bff 100%) !important;
+}
+html.cc-dark .auth .keygate-card,
+html.cc-dark .auth .side {
+  background-color: rgba(23, 27, 38, 0.85) !important;
 }
 </style>

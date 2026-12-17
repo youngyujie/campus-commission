@@ -680,7 +680,7 @@ export default {
 }
 .ai-box {
   margin-top: 20rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   border: 2rpx solid #E5E7EB;
   border-radius: 20rpx;
   padding: 20rpx;
@@ -694,7 +694,7 @@ export default {
   width: 100%;
   min-height: 120rpx;
   font-size: 28rpx;
-  color: #1F2430;
+  color: var(--ink);
   line-height: 1.6;
 }
 .ai-ph {
@@ -726,7 +726,7 @@ export default {
 }
 .ai-result {
   margin-top: 20rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 16rpx;
   padding: 20rpx;
 }
@@ -745,7 +745,7 @@ export default {
 }
 .ai-result-sub {
   font-size: 22rpx;
-  color: #6B7280;
+  color: var(--ink-3);
   margin-left: 16rpx;
 }
 .ai-chips {
@@ -757,7 +757,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #F3F4F6;
+  background-color: var(--line);
   border-radius: 12rpx;
   padding: 10rpx 16rpx;
   margin: 0 12rpx 12rpx 0;
@@ -770,14 +770,14 @@ export default {
 .ai-chip-v {
   font-size: 24rpx;
   font-weight: 600;
-  color: #1F2430;
+  color: var(--ink);
 }
 .ai-empty {
   margin-top: 16rpx;
 }
 .ai-empty-text {
   font-size: 22rpx;
-  color: #6B7280;
+  color: var(--ink-3);
   line-height: 1.5;
 }
 .ai-seed {
@@ -793,7 +793,7 @@ export default {
   line-height: 1.5;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -832,7 +832,7 @@ export default {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 18rpx;
 }
 .mb-0 {
@@ -848,22 +848,22 @@ export default {
 .input-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
   height: 72rpx;
   line-height: 72rpx;
 }
 .input {
   font-size: 28rpx;
-  color: #14161f;
+  color: var(--ink);
   height: 72rpx;
   line-height: 72rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 20rpx;
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 27rpx;
   font-weight: 400;
 }
@@ -871,12 +871,12 @@ export default {
   display: block;
   text-align: right;
   font-size: 20rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
   margin-top: 8rpx;
 }
 .tpl-hint {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .tpl-wrap {
   position: relative;
@@ -894,7 +894,7 @@ export default {
   bottom: 0;
   width: 64rpx;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff 88%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--card) 88%);
 }
 .tpl-inner {
   display: flex;
@@ -909,7 +909,7 @@ export default {
   padding: 0 22rpx;
   margin-right: 14rpx;
   border-radius: 999rpx;
-  background-color: #f2f4fa;
+  background-color: var(--bg);
   flex-shrink: 0;
 }
 .tpl:active {
@@ -922,7 +922,7 @@ export default {
 .tpl-name {
   font-size: 24rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
   white-space: nowrap;
 }
 .cats {
@@ -940,14 +940,14 @@ export default {
   margin-right: 14rpx;
   margin-bottom: 14rpx;
   border-radius: 999rpx;
-  border: 2rpx solid #edeff6;
-  background-color: #ffffff;
+  border: 2rpx solid var(--line);
+  background-color: var(--card);
 }
 .cat-on {
   box-shadow: 0 8rpx 20rpx rgba(76, 111, 255, 0.2);
 }
 .cat-emoji {
-  color: #4a4f63;
+  color: var(--ink-2);
   margin-right: 8rpx;
 }
 .cat-on .cat-emoji {
@@ -956,29 +956,29 @@ export default {
 .cat-name {
   font-size: 25rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .cat-on .cat-name {
   color: #ffffff;
 }
 .cat-tip {
   margin-top: 6rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 14rpx;
   padding: 16rpx 18rpx;
 }
 .cat-tip-text {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.5;
 }
 .textarea {
   width: 100%;
   min-height: 160rpx;
   font-size: 27rpx;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.65;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
   box-sizing: border-box;
@@ -1009,7 +1009,7 @@ export default {
 }
 .quick {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   background-color: #f5f6fa;
   padding: 8rpx 16rpx;
   border-radius: 999rpx;
@@ -1017,19 +1017,19 @@ export default {
   font-weight: 600;
 }
 .quick-on {
-  background-color: #fff2e8;
+  background-color: var(--accent-soft);
   color: #ff8a3d;
 }
 .hint {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 10rpx;
   line-height: 1.5;
 }
 .deposit-tip {
   margin-top: 20rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border-radius: 14rpx;
   padding: 16rpx 18rpx;
 }
@@ -1058,11 +1058,11 @@ export default {
   flex-shrink: 0;
 }
 .bd-on {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 .bd-text {
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 600;
 }
 .bd-text-on {
@@ -1075,11 +1075,11 @@ export default {
 .picker {
   height: 72rpx;
   line-height: 72rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 24rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   font-weight: 600;
   margin-right: 16rpx;
 }
@@ -1093,7 +1093,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 14rpx;
   padding: 16rpx 18rpx;
   margin-top: 12rpx;
@@ -1105,16 +1105,16 @@ export default {
 .att-name {
   flex: 1;
   font-size: 24rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .att-size {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: 12rpx;
 }
 .att-del {
   font-size: 22rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   padding: 6rpx 10rpx;
 }
 .att-add {
@@ -1128,10 +1128,10 @@ export default {
 }
 .att-add-text {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .rule-tip {
-  background-color: #fff8ee;
+  background-color: var(--accent-soft);
   border-radius: 16rpx;
   padding: 20rpx;
   margin-bottom: 20rpx;

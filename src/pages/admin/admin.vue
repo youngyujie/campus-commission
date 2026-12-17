@@ -707,7 +707,7 @@ export default {
 .tabs {
   width: 100%;
   white-space: nowrap;
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 .tabs-inner {
   display: flex;
@@ -717,7 +717,7 @@ export default {
 }
 .tab {
   font-size: 25rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 600;
   padding: 24rpx 20rpx 20rpx;
   border-bottom: 4rpx solid transparent;
@@ -745,7 +745,7 @@ export default {
 }
 .stat-card {
   width: 31.5%;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 20rpx;
   padding: 24rpx 12rpx;
   margin-right: 2.75%;
@@ -762,7 +762,7 @@ export default {
 .stat-num {
   font-size: 38rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   line-height: 1.1;
 }
 .accent {
@@ -779,11 +779,11 @@ export default {
 }
 .stat-label {
   font-size: 19rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 8rpx;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 26rpx;
   margin-bottom: 18rpx;
@@ -793,7 +793,7 @@ export default {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 18rpx;
 }
 .mb-0 {
@@ -807,7 +807,7 @@ export default {
 .hint {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 12rpx;
   line-height: 1.5;
 }
@@ -839,7 +839,7 @@ export default {
   flex-direction: row;
   align-items: center;
   font-size: 20rpx;
-  color: #6B7280;
+  color: var(--ink-3);
   margin-right: 28rpx;
 }
 .lg-dot {
@@ -868,7 +868,7 @@ export default {
 }
 .chart-xlabel {
   font-size: 20rpx;
-  color: #8B90A3;
+  color: var(--ink-4);
 }
 .chart-fallback {
   display: flex;
@@ -901,11 +901,11 @@ export default {
   flex-wrap: wrap;
   margin-top: 18rpx;
   padding-top: 18rpx;
-  border-top: 2rpx solid #F3F4F6;
+  border-top: 2rpx solid var(--line);
 }
 .ts-item {
   font-size: 22rpx;
-  color: #6B7280;
+  color: var(--ink-3);
   margin-right: 32rpx;
 }
 .ts-num {
@@ -924,12 +924,12 @@ export default {
 .hot-name {
   width: 180rpx;
   font-size: 22rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .hot-bar-wrap {
   flex: 1;
   height: 16rpx;
-  background-color: #f2f4fa;
+  background-color: var(--bg);
   border-radius: 999rpx;
   overflow: hidden;
   margin: 0 16rpx;
@@ -940,19 +940,19 @@ export default {
 }
 .hot-count {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   width: 50rpx;
   text-align: right;
 }
 .card-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .card-desc {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.55;
   margin-top: 10rpx;
 }
@@ -964,8 +964,8 @@ export default {
 }
 .meta-item {
   font-size: 20rpx;
-  color: #6b7280;
-  background-color: #f5f7fb;
+  color: var(--ink-3);
+  background-color: var(--bg);
   padding: 6rpx 14rpx;
   border-radius: 999rpx;
   margin-right: 10rpx;
@@ -973,7 +973,7 @@ export default {
 }
 .warn-text {
   color: #ff8a3d;
-  background-color: #fff2e8;
+  background-color: var(--accent-soft);
 }
 .btn-sm {
   height: 72rpx;
@@ -983,7 +983,7 @@ export default {
 .btn-text-dark {
   font-size: 24rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .btn-text-white {
   font-size: 24rpx;
@@ -1000,7 +1000,7 @@ export default {
   flex-direction: row;
   align-items: center;
   height: 80rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 999rpx;
   padding: 0 24rpx;
   margin-bottom: 18rpx;
@@ -1012,10 +1012,10 @@ export default {
 .search-input {
   flex: 1;
   font-size: 25rpx;
-  color: #14161f;
+  color: var(--ink);
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 24rpx;
 }
 .user-card {
@@ -1028,12 +1028,12 @@ export default {
 .u-name {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-right: 10rpx;
 }
 .u-sub {
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 3rpx;
 }
 .u-right {
@@ -1047,11 +1047,11 @@ export default {
 }
 .u-credit-label {
   font-size: 17rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .u-stats {
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .banned {
   background-color: #fcebeb;
@@ -1067,18 +1067,18 @@ export default {
 .u-filter {
   padding: 10rpx 22rpx;
   border-radius: 999rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   margin: 0 12rpx 12rpx 0;
-  border: 2rpx solid #edeff6;
+  border: 2rpx solid var(--line);
 }
 .u-filter-on {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border-color: #c9d5ff;
 }
 .u-filter-text {
   font-size: 22rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .u-filter-on .u-filter-text {
   color: #4c6fff;
@@ -1088,7 +1088,7 @@ export default {
   flex-wrap: wrap;
 }
 .u-role-admin {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   color: #4c6fff;
 }
 .u-role-self {
@@ -1106,7 +1106,7 @@ export default {
 }
 .u-info-item {
   font-size: 21rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   margin-right: 22rpx;
 }
 .u-actions {
@@ -1128,18 +1128,18 @@ export default {
 }
 .reason {
   margin-top: 14rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 12rpx;
   padding: 16rpx;
 }
 .reason-text {
   font-size: 23rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.55;
 }
 .reply {
   margin-top: 14rpx;
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
   border-radius: 12rpx;
   padding: 16rpx;
 }
@@ -1151,11 +1151,11 @@ export default {
 .input {
   height: 80rpx;
   line-height: 80rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 14rpx;
   padding: 0 20rpx;
   font-size: 25rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .cat-emoji-input {
@@ -1166,11 +1166,11 @@ export default {
 .textarea {
   width: 100%;
   height: 160rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 14rpx;
   padding: 18rpx;
   font-size: 25rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .cat-row {
@@ -1186,7 +1186,7 @@ export default {
 .cat-name {
   font-size: 26rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
 }
 .cat-del {
   font-size: 22rpx;
@@ -1203,11 +1203,11 @@ export default {
 .section-title-sm {
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .section-sub {
   font-size: 21rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .ml-16 {
   margin-left: 16rpx;
@@ -1227,11 +1227,11 @@ export default {
   padding: 0 22rpx;
   margin-right: 12rpx;
   border-radius: 999rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  border: 2rpx solid #edeff6;
+  border: 2rpx solid var(--line);
 }
 .filter-on {
   background-color: #4c6fff;
@@ -1239,7 +1239,7 @@ export default {
 }
 .filter-text {
   font-size: 22rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 600;
 }
 .filter-text-on {

@@ -127,8 +127,8 @@ export default {
   bottom: 0;
   width: var(--cc-side-w, 232px);
   z-index: 95;
-  background-color: #ffffff;
-  border-right: 1px solid #edeff6;
+  background-color: var(--card);
+  border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   padding: 26px 16px 18px;
@@ -162,12 +162,12 @@ export default {
 .sn-name {
   font-size: 16px;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   letter-spacing: 0.5px;
 }
 .sn-slogan {
   font-size: 10.5px;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 2px;
 }
 .sn-toggle {
@@ -176,19 +176,19 @@ export default {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background-color 280ms cubic-bezier(0, 0, 0.58, 1);
 }
 .sn-toggle:active {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 .sn-toggle-icon {
   font-size: 16px;
   line-height: 1;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 
 .sn-menu {
@@ -222,7 +222,7 @@ export default {
   border-radius: 12px;
 }
 .sn-item:active {
-  background-color: #f5f7fb;
+  background-color: var(--bg);
 }
 .sn-item-on {
   background-color: transparent;
@@ -234,7 +234,7 @@ export default {
 .sn-label {
   font-size: 14px;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
   margin-left: 8px;
 }
 .sn-label-on {
@@ -271,7 +271,7 @@ export default {
   border-radius: 12px;
 }
 .sn-user:active {
-  background-color: #f5f7fb;
+  background-color: var(--bg);
 }
 .sn-user-info {
   margin-left: 10px;
@@ -280,21 +280,21 @@ export default {
 .sn-user-name {
   font-size: 13px;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .sn-user-sub {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 2px;
 }
 .sn-admin {
   margin-top: 8px;
   height: 36px;
   border-radius: 10px;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -302,7 +302,7 @@ export default {
 .sn-admin-text {
   font-size: 12.5px;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 
 /* 收起态：只留图标，隐藏文字 / 品牌 / 页脚 */

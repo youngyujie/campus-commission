@@ -145,7 +145,7 @@ export default {
   padding: 24rpx 32rpx 0;
 }
 .card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -154,7 +154,7 @@ export default {
 .tip {
   display: block;
   font-size: 25rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .task-line {
   display: flex;
@@ -169,14 +169,14 @@ export default {
 .task-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   flex: 1;
 }
 .label {
   display: block;
   font-size: 25rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 18rpx;
 }
 .stars {
@@ -198,7 +198,7 @@ export default {
   display: block;
   text-align: center;
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 10rpx;
 }
 .tags {
@@ -208,37 +208,37 @@ export default {
 }
 .tag {
   font-size: 24rpx;
-  color: #4a4f63;
-  background-color: #f2f4fa;
+  color: var(--ink-2);
+  background-color: var(--bg);
   padding: 12rpx 22rpx;
   border-radius: 999rpx;
   margin-right: 12rpx;
   margin-bottom: 12rpx;
 }
 .tag-on {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   color: #4c6fff;
   font-weight: 700;
 }
 .textarea {
   width: 100%;
   height: 180rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 25rpx;
 }
 .counter {
   display: block;
   text-align: right;
   font-size: 20rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
   margin-top: 8rpx;
 }
 .bottom-space {
@@ -249,8 +249,8 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #ffffff;
-  border-top: 2rpx solid #edeff6;
+  background-color: var(--card);
+  border-top: 2rpx solid var(--line);
   padding: 20rpx 32rpx;
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
   z-index: 80;

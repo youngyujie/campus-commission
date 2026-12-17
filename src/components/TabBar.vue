@@ -107,7 +107,7 @@ export default {
   height: 112rpx;
   padding: 0 16rpx;
   margin-bottom: 26rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 999rpx;
   border: 2rpx solid rgba(237, 239, 246, 0.9);
   box-shadow: 0 16rpx 36rpx -12rpx rgba(20, 22, 31, 0.24), 0 4rpx 12rpx rgba(20, 22, 31, 0.05);
@@ -130,7 +130,7 @@ export default {
   top: 12rpx;
   bottom: 12rpx;
   border-radius: 999rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border: 2rpx solid rgba(76, 111, 255, 0.28);
   box-shadow: 0 4rpx 12rpx rgba(76, 111, 255, 0.14);
 }
@@ -162,7 +162,7 @@ export default {
 }
 .tab-label {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 4rpx;
   font-weight: 600;
 }

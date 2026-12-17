@@ -200,7 +200,7 @@ export default {
 <style scoped>
 .cc-page {
   min-height: 100vh;
-  background-color: #F5F7FB;
+  background-color: var(--bg);
 }
 .wrap {
   padding: 16px 16px 40px;
@@ -259,14 +259,14 @@ export default {
   margin-top: 10px;
 }
 .form-card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 18px;
   padding: 20px 18px 16px;
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.25);
 }
 /* 已认证锁定说明卡 */
 .locked-card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 18px;
   padding: 20px 18px 18px;
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.25);
@@ -275,12 +275,12 @@ export default {
   display: block;
   font-size: 15px;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
 }
 .locked-desc {
   display: block;
   font-size: 12.5px;
-  color: #6b7080;
+  color: var(--ink-3);
   line-height: 1.7;
   margin-top: 8px;
 }
@@ -299,7 +299,7 @@ export default {
 }
 .locked-btn-dim {
   background-image: none;
-  background-color: #eef1f7;
+  background-color: var(--line);
   box-shadow: none;
 }
 .locked-btn-text {
@@ -309,24 +309,24 @@ export default {
   letter-spacing: 1px;
 }
 .locked-btn-dim .locked-btn-text {
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .form-title {
   font-size: 16px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
 }
 .form-sub {
   display: block;
   font-size: 11.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6px;
   margin-bottom: 14px;
   line-height: 1.6;
 }
 /* 演示答案卡 */
 .demo-hint {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border: 1.5px solid #c9d5ff;
   border-radius: 14px;
   padding: 14px;
@@ -370,13 +370,13 @@ export default {
 .demo-k {
   width: 72px;
   font-size: 12px;
-  color: #6b7080;
+  color: var(--ink-3);
 }
 .demo-v {
   flex: 1;
   font-size: 13px;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   word-break: break-all;
 }
 .field {
@@ -385,22 +385,22 @@ export default {
 .label {
   display: block;
   font-size: 12px;
-  color: #6B7080;
+  color: var(--ink-3);
   margin-bottom: 6px;
   font-weight: 600;
 }
 .input {
   height: 46px;
-  background-color: #F7F8FC;
-  border: 1.5px solid #EDEFF6;
+  background-color: var(--bg);
+  border: 1.5px solid var(--line);
   border-radius: 12px;
   padding: 0 14px;
   font-size: 14px;
-  color: #14161F;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #B6BAC9;
+  color: var(--ink-4);
 }
 .err {
   display: block;
@@ -431,7 +431,7 @@ export default {
 }
 .agree-text {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.6;
   text-align: center;
   display: block;

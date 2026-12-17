@@ -312,7 +312,7 @@ export default {
 .crop-panel {
   width: 320px;
   max-width: 92vw;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 20px;
   padding: 20px 18px 16px;
   box-sizing: border-box;
@@ -324,11 +324,11 @@ export default {
 .crop-title {
   font-size: 16px;
   font-weight: 800;
-  color: #14161F;
+  color: var(--ink);
 }
 .crop-sub {
   font-size: 11.5px;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 4px;
   margin-bottom: 12px;
 }
@@ -336,7 +336,7 @@ export default {
   position: relative;
   overflow: hidden;
   border-radius: 50%;
-  background-color: #F2F4FA;
+  background-color: var(--bg);
   touch-action: none;
   cursor: move;
 }
@@ -383,7 +383,7 @@ export default {
   justify-content: center;
 }
 .crop-btn-ghost {
-  background-color: #F1F3FA;
+  background-color: var(--bg);
   margin-right: 10px;
 }
 .crop-btn-primary {
@@ -397,6 +397,6 @@ export default {
 .crop-btn-text-ghost {
   font-size: 14px;
   font-weight: 700;
-  color: #6B7080;
+  color: var(--ink-3);
 }
 </style>

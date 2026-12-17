@@ -356,11 +356,11 @@ export default {
   display: flex;
   flex-direction: row;
   padding: 0 32rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 .tab {
   font-size: 28rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 700;
   padding: 26rpx 30rpx 22rpx;
   border-bottom: 4rpx solid transparent;
@@ -372,7 +372,7 @@ export default {
 .tab-count {
   font-size: 19rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 2rpx 8rpx;
   border-radius: 999rpx;
   margin-left: 6rpx;
@@ -384,7 +384,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -394,7 +394,7 @@ export default {
   width: 84rpx;
   height: 84rpx;
   border-radius: 50%;
-  background-color: #f2f4fa;
+  background-color: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -404,11 +404,11 @@ export default {
 .conv-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .conv-time {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
 }
 .conv-task {
   display: block;
@@ -419,7 +419,7 @@ export default {
 .conv-last {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 4rpx;
 }
 .notice-head {
@@ -433,7 +433,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -458,23 +458,23 @@ export default {
 .notice-title {
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   flex: 1;
 }
 .notice-time {
   font-size: 19rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-left: 12rpx;
 }
 .notice-body {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.5;
   margin-top: 6rpx;
 }
 .search-card {
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 24rpx;
   margin: 0 0 20rpx;
@@ -483,7 +483,7 @@ export default {
 .search-title {
   font-size: 26rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .search-row {
   display: flex;
@@ -494,11 +494,11 @@ export default {
 .search-input {
   flex: 1;
   height: 76rpx;
-  background-color: #f5f7fb;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 20rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .search-btn {
@@ -523,7 +523,7 @@ export default {
 .search-hint {
   display: block;
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 12rpx;
   line-height: 1.5;
 }
@@ -547,7 +547,7 @@ export default {
 .group-title {
   display: block;
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-bottom: 14rpx;
   padding-left: 4rpx;
 }
@@ -555,7 +555,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 20rpx 24rpx;
   margin-bottom: 14rpx;
@@ -563,7 +563,7 @@ export default {
 }
 .fr-sub {
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 4rpx;
 }
 .fr-btn {
@@ -576,7 +576,7 @@ export default {
   flex-shrink: 0;
 }
 .fr-btn-ghost {
-  background-color: #f2f4fa;
+  background-color: var(--bg);
 }
 .fr-btn-primary {
   background-color: #4c6fff;
@@ -584,7 +584,7 @@ export default {
 .fr-btn-text-ghost {
   font-size: 21rpx;
   font-weight: 600;
-  color: #4a4f63;
+  color: var(--ink-2);
 }
 .fr-btn-text-primary {
   font-size: 21rpx;
@@ -594,7 +594,7 @@ export default {
 .fr-empty {
   display: block;
   font-size: 21rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   padding: 24rpx 0;
   text-align: center;
 }
@@ -603,7 +603,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-radius: 24rpx;
   padding: 22rpx 24rpx;
   margin-top: 16rpx;
@@ -624,7 +624,7 @@ export default {
 .ucard-name {
   font-size: 29rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-right: 10rpx;
 }
 .ucard-title {
@@ -637,23 +637,23 @@ export default {
 }
 .ucard-sub {
   font-size: 21rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   margin-top: 6rpx;
 }
 .ucard-phone {
   font-size: 20rpx;
-  color: #b6bac9;
+  color: var(--ink-4);
   margin-top: 2rpx;
 }
 .ucard-arrow {
   font-size: 34rpx;
-  color: #c3c7d4;
+  color: var(--ink-4);
   margin-left: 8rpx;
 }
 .ucard-self {
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border: 2rpx solid #d5ddff;
   margin-left: 8rpx;
 }
@@ -663,7 +663,7 @@ export default {
   color: #4c6fff;
 }
 .fr-tip {
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   border-radius: 16rpx;
   padding: 20rpx;
   margin-top: 10rpx;

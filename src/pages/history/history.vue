@@ -70,6 +70,6 @@ export default {
   color: #4c6fff;
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
 }
 </style>

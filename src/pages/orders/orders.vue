@@ -239,7 +239,7 @@ export default {
   display: flex;
   flex-direction: row;
   padding: 0 16rpx;
-  background-color: #ffffff;
+  background-color: var(--card);
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -247,7 +247,7 @@ export default {
   flex: 0 0 auto;
   text-align: center;
   font-size: 26rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   font-weight: 600;
   padding: 26rpx 20rpx 22rpx;
   border-bottom: 4rpx solid transparent;
@@ -259,7 +259,7 @@ export default {
 .tab-count {
   font-size: 19rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 2rpx 8rpx;
   border-radius: 999rpx;
   margin-left: 6rpx;
@@ -273,7 +273,7 @@ export default {
 .rv-name {
   font-size: 25rpx;
   font-weight: 600;
-  color: #14161f;
+  color: var(--ink);
   margin-left: 10rpx;
 }
 .rv-stars {
@@ -289,7 +289,7 @@ export default {
 .rv-tag {
   font-size: 19rpx;
   color: #4c6fff;
-  background-color: #eef1ff;
+  background-color: var(--primary-soft);
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   margin-right: 8rpx;
@@ -298,25 +298,25 @@ export default {
 .rv-text {
   display: block;
   font-size: 24rpx;
-  color: #4a4f63;
+  color: var(--ink-2);
   line-height: 1.55;
   margin-top: 10rpx;
 }
 .work-title {
   font-size: 27rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
 }
 .work-desc {
   display: block;
   font-size: 23rpx;
-  color: #6b7280;
+  color: var(--ink-3);
   line-height: 1.55;
   margin-top: 8rpx;
 }
 .work-link {
   margin-top: 14rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 12rpx;
   padding: 12rpx 16rpx;
 }
@@ -335,11 +335,11 @@ export default {
 }
 .add-work-text {
   font-size: 24rpx;
-  color: #6b7280;
+  color: var(--ink-3);
 }
 .reply {
   margin-top: 14rpx;
-  background-color: #e6faf6;
+  background-color: var(--mint-soft);
   border-radius: 12rpx;
   padding: 14rpx 16rpx;
 }
@@ -361,7 +361,7 @@ export default {
 }
 .sheet {
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--card);
   border-top-left-radius: 32rpx;
   border-top-right-radius: 32rpx;
   padding: 36rpx 32rpx;
@@ -372,38 +372,38 @@ export default {
   display: block;
   font-size: 32rpx;
   font-weight: 800;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 24rpx;
 }
 .label {
   display: block;
   font-size: 24rpx;
   font-weight: 700;
-  color: #14161f;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 .input {
   height: 84rpx;
   line-height: 84rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 0 22rpx;
   font-size: 27rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .textarea {
   width: 100%;
   height: 150rpx;
-  background-color: #f7f8fc;
+  background-color: var(--bg);
   border-radius: 16rpx;
   padding: 20rpx;
   font-size: 26rpx;
-  color: #14161f;
+  color: var(--ink);
   box-sizing: border-box;
 }
 .ph {
-  color: #b6bac9;
+  color: var(--ink-4);
   font-size: 25rpx;
 }
 </style>
