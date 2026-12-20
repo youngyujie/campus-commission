@@ -31,3 +31,14 @@ scripts/.tmp-token
 
 # 一次性脚本的工作目录（可能含线上数据快照，勿提交）
 .tmpwork/
+
+# 效果图/抓帧工作目录（预览产物，非源码）
+.content/
+.dark/
+.fbp0/
+.fbp1/
+.fbp2/
+
+# 本地部署副本（含 access-key.txt 密钥与 data.json 线上数据，严禁提交）
+deploy-live/
+交接/
