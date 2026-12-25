@@ -70,7 +70,32 @@
       <text class="newmsg-float-text">{{ newMsgCount }} 条新消息 ↓</text>
     </view>
 
+    <!-- 场景化话术面板：按订单状态/角色生成，点一条填入输入框可编辑 -->
+    <view v-if="perm.ok && scriptOpen" class="script-panel">
+      <view class="script-head">
+        <text class="script-badge">✦ 场景话术</text>
+        <text class="script-hint">点一条填入输入框，可改后再发</text>
+        <text class="script-close" @tap="scriptOpen = false">收起</text>
+      </view>
+      <view class="script-tabs">
+        <text
+          v-for="(g, i) in scriptGroups"
+          :key="g.name"
+          class="script-tab"
+          :class="{ 'script-tab-on': scriptGroup === i }"
+          @tap="scriptGroup = i"
+        >{{ g.name }}</text>
+      </view>
+      <view v-if="scriptGroups[scriptGroup]" class="script-items">
+        <view v-for="(s, i) in scriptGroups[scriptGroup].items" :key="i" class="script-item" @tap="fillScript(s)">
+          <text class="script-item-text">{{ s }}</text>
+          <text class="script-item-ico">↗</text>
+        </view>
+      </view>
+    </view>
+
     <view v-if="perm.ok" class="quick">
+      <text class="quick-item quick-ai" @tap="toggleScripts">{{ scriptOpen ? '收起话术 ✕' : '✦ 场景话术' }}</text>
       <text v-for="(q, i) in quickReplies" :key="i" class="quick-item" @tap="sendQuick(q)">{{ q }}</text>
     </view>
 
@@ -113,7 +138,8 @@ import {
   respondFriend
 } from '../../utils/store.js'
 import { pickImage as pickImageFile, compressImage, persistImage, MAX_IMAGE_DATA_LEN } from '../../utils/file.js'
-import { toastError, toastInfo } from '../../utils/feedback.js'
+import { toastError, toastInfo, haptic } from '../../utils/feedback.js'
+import { chatScripts } from '../../utils/ai-assist.js'
 
 export default {
   components: { Avatar },
@@ -129,10 +155,19 @@ export default {
       atBottom: true,
       scrollTo: '',
       permTick: 0,
-      quickReplies: ['你好，我看到你的委托了', '方便什么时候交付？', '已经完成了，你看下', '收到，谢谢！']
+      quickReplies: ['你好，我看到你的委托了', '方便什么时候交付？', '已经完成了，你看下', '收到，谢谢！'],
+      scriptOpen: false,
+      scriptGroup: 0
     }
   },
   computed: {
+    scriptGroups() {
+      const t = this.task
+      const me = this.me
+      // 接单方 = 当前用户是该单的接单人；否则按发布方处理
+      const role = t && me && t.assigneeId === me.id ? 'taker' : 'publisher'
+      return chatScripts({ role, status: t ? t.status : 'pending', category: t ? t.category : '' })
+    },
     me() {
       return currentUser()
     },
@@ -227,6 +262,17 @@ export default {
       this.failedMsgs = this.failedMsgs.filter((x) => x.id !== f.id)
       toastInfo('已重新发送')
       this.load()
+    },
+    toggleScripts() {
+      this.scriptOpen = !this.scriptOpen
+      this.scriptGroup = 0
+      haptic('light')
+    },
+    fillScript(s) {
+      this.draft = s
+      this.scriptOpen = false
+      haptic('light')
+      toastInfo('已填入，可修改后发送')
     },
     sendQuick(q) {
       const r = sendMessage({ toId: this.otherId, text: q })
@@ -485,6 +531,91 @@ export default {
   border-radius: 999rpx;
   margin-right: 10rpx;
   margin-bottom: 10rpx;
+}
+.quick-ai {
+  font-weight: 700;
+  background-color: #4c6fff;
+  color: #fff;
+}
+/* 场景话术面板 */
+.script-panel {
+  background-color: var(--card);
+  border-top: 2rpx solid var(--line);
+  padding: 18rpx 24rpx 8rpx;
+  flex-shrink: 0;
+  max-height: 440rpx;
+  overflow-y: auto;
+}
+.script-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+.script-badge {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #fff;
+  background-color: #4c6fff;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  flex: none;
+}
+.script-hint {
+  font-size: 21rpx;
+  color: var(--ink-3);
+  flex: 1;
+}
+.script-close {
+  font-size: 21rpx;
+  color: #4c6fff;
+  flex: none;
+}
+.script-tabs {
+  display: flex;
+  flex-direction: row;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+.script-tab {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  background-color: var(--bg);
+  border-radius: 999rpx;
+  padding: 8rpx 20rpx;
+}
+.script-tab-on {
+  background-color: var(--primary-soft);
+  color: #4c6fff;
+  font-weight: 700;
+}
+.script-items {
+  margin-top: 14rpx;
+}
+.script-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 18rpx;
+  margin-bottom: 10rpx;
+  border-radius: 14rpx;
+  background-color: var(--bg);
+  border: 2rpx solid var(--line);
+}
+.script-item:active {
+  border-color: #93C5FD;
+}
+.script-item-text {
+  flex: 1;
+  font-size: 24rpx;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.script-item-ico {
+  font-size: 24rpx;
+  color: #4c6fff;
+  flex: none;
 }
 .inputbar {
   display: flex;

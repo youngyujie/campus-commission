@@ -45,6 +45,13 @@
         <view v-else-if="aiTried" class="ai-empty">
           <text class="ai-empty-text">没识别到具体信息，直接手动填写也一样快</text>
         </view>
+        <!-- 缺项主动追问：点一下补进句子并重新解析 -->
+        <view v-if="aiMissing.length" class="ai-follow">
+          <text class="ai-follow-label">✦ 还差这些，点一下补上：</text>
+          <view class="ai-follow-chips">
+            <text v-for="m in aiMissing" :key="m.key" class="ai-follow-chip" @tap="applyFollow(m)">{{ m.label }}＋{{ m.example }}</text>
+          </view>
+        </view>
       </view>
 
       <view v-if="aiSeeded" class="ai-seed">
@@ -179,6 +186,14 @@
           </view>
         </view>
         <text v-if="errors.budget" class="field-err">{{ errors.budget }}</text>
+        <!-- 智能定价：基于本地历史成交价给建议区间，一键采用 -->
+        <view v-if="priceHint" class="price-ai">
+          <view class="price-ai-l">
+            <text class="price-ai-badge">✦ 智能定价</text>
+            <text class="price-ai-msg">{{ priceHint.msg }}，建议 ¥{{ priceHint.min }}–{{ priceHint.max }}</text>
+          </view>
+          <text class="price-ai-btn" @tap="applyPrice">{{ activeCat ? activeCat.name : '通用' }}参考 ¥{{ priceHint.suggest }} · 采用</text>
+        </view>
         <view class="deposit-tip">
           <text class="deposit-tip-text">
             💰 接单人需缴纳 {{ depositPreview }} 元押金（不低于 {{ depositMin }} 元且不低于订单报酬），验收通过后全额返还
@@ -271,6 +286,27 @@
         <text class="rule-tip-text">⚠️ 禁止发布代考、代写论文、代刷课等违规委托，含违规词将被直接拦截</text>
       </view>
 
+      <!-- 发布前一键体检：逐项检查完整度与报酬合理性 -->
+      <view class="check-card">
+        <view class="check-head" @tap="aiCheckOpen = !aiCheckOpen">
+          <view class="check-head-l">
+            <text class="check-badge">✦ 发布体检</text>
+            <text class="check-summary">{{ publishCheck.allOk ? '全部通过，可以发布' : '通过 ' + publishCheck.passed + '/' + publishCheck.total + ' 项，点开看补全建议' }}</text>
+          </view>
+          <text class="check-arrow">{{ aiCheckOpen ? '收起' : '展开' }} {{ aiCheckOpen ? '⌃' : '⌄' }}</text>
+        </view>
+        <view v-if="aiCheckOpen" class="check-list">
+          <view v-for="it in publishCheck.items" :key="it.key" class="check-item" :class="{ 'check-item-ok': it.ok }">
+            <text class="check-ico">{{ it.ok ? '✓' : '!' }}</text>
+            <view class="check-body">
+              <text class="check-label">{{ it.label }}</text>
+              <text class="check-tip">{{ it.tip }}</text>
+            </view>
+            <text v-if="!it.ok && it.fixLabel" class="check-fix" @tap="applyCheckFix(it)">{{ it.fixLabel }}</text>
+          </view>
+        </view>
+      </view>
+
       <!-- 发布按钮随内容一起滚动（不再固定置底） -->
       <view class="submit-inline">
         <view class="btn btn-primary btn-block" :class="{ 'btn-disabled': !canSubmit }" @tap="submit">
@@ -307,6 +343,8 @@ import {
 } from '../../utils/store.js'
 import { isDesktopNow } from '../../utils/device.js'
 import { parseSentence } from '../../utils/nlp.js'
+import { priceSuggest, checkPublish } from '../../utils/ai-assist.js'
+import { listTasks } from '../../utils/store.js'
 import { toastSuccess, toastError, toastInfo, haptic } from '../../utils/feedback.js'
 
 function pad(n) {
@@ -396,6 +434,12 @@ export default {
       errors: {},
       draftSaved: false,
       draftRestored: false,
+      // 本地 AI 提效：定价建议 / 发布体检 / 一句话追问
+      aiPrice: null,
+      aiCheck: null,
+      aiCheckOpen: false,
+      aiMissing: [],
+      allTasks: [],
       form: {
         title: '',
         category: '',
@@ -433,6 +477,12 @@ export default {
     },
     depositPreview() {
       return requiredDeposit(this.form.budget || 0)
+    },
+    priceHint() {
+      return priceSuggest(this.allTasks, this.form.category)
+    },
+    publishCheck() {
+      return checkPublish(this.form, this.deadlineTs, this.allTasks)
     },
     deadlineTs() {
       if (!this.dateValue || !this.timeValue) return 0
@@ -474,6 +524,7 @@ export default {
     this.isDesktop = isDesktopNow()
     if (!guardLogin()) return
     this.categories = listCategories()
+    try { this.allTasks = listTasks({ audit: 'approved' }) } catch (e) { this.allTasks = [] }
 
     // 从大厅 AI 输入框 / 意图胶囊带过来的一句话，直接预填
     const raw = options && options.text ? options.text : ''
@@ -556,8 +607,35 @@ export default {
       this.aiHits = r.hits
       this.aiTried = true
       this.aiSeeded = true
+      // 缺项主动追问：把没识别到的关键要素列出来，点一下补进句子
+      const miss = []
+      if (!r.category || r.category === 'other') miss.push({ key: 'category', label: '类型', example: '取快递' })
+      if (!r.budget) miss.push({ key: 'budget', label: '报酬', example: '给8块' })
+      if (!r.place) miss.push({ key: 'place', label: '地点', example: '5号楼' })
+      if (!r.dateValue) miss.push({ key: 'time', label: '截止', example: '今天下午6点' })
+      this.aiMissing = miss
       haptic(12)
       toastSuccess('已识别并填好 ' + r.hits.length + ' 项')
+    },
+    applyFollow(m) {
+      const base = String(this.aiText || '').trim()
+      this.aiText = (base ? base.replace(/[，。,.\s]+$/, '') + '，' : '') + m.example
+      this.parseOneSentence()
+    },
+    applyPrice() {
+      if (!this.priceHint) return
+      this.form.budget = String(this.priceHint.suggest)
+      this.$set(this.errors, 'budget', '')
+      haptic('light')
+      toastSuccess('已采用建议报酬 ¥' + this.priceHint.suggest)
+    },
+    applyCheckFix(it) {
+      if (!it.fix) return
+      if (it.key === 'title') this.form.title = it.fix
+      else if (it.key === 'desc') this.form.desc = it.fix
+      else if (it.key === 'budget') this.form.budget = it.fix
+      haptic('light')
+      toastInfo('已补全，可继续修改')
     },
     pickCategory(key) {
       this.$set(this.errors, 'category', '')
@@ -864,6 +942,186 @@ export default {
 .draft-text {
   font-size: 23rpx;
   color: var(--ink-3);
+}
+
+/* 一句话发单·缺项追问 */
+.ai-follow {
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx dashed var(--line);
+}
+.ai-follow-label {
+  display: block;
+  font-size: 23rpx;
+  color: var(--ink-3);
+  margin-bottom: 10rpx;
+}
+.ai-follow-chips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+.ai-follow-chip {
+  font-size: 22rpx;
+  color: #4C6FFF;
+  background-color: var(--primary-soft);
+  border: 2rpx solid #BFDBFE;
+  border-radius: 999rpx;
+  padding: 8rpx 18rpx;
+}
+.ai-follow-chip:active {
+  transform: scale(0.96);
+}
+
+/* 智能定价 */
+.price-ai {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+  padding: 14rpx 18rpx;
+  background-color: #F0FDF9;
+  border: 2rpx solid #BBF7D0;
+  border-radius: 14rpx;
+}
+.price-ai-l {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+.price-ai-badge {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #0F9D7F;
+  background-color: #D1FAE5;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  flex: none;
+}
+.price-ai-msg {
+  font-size: 22rpx;
+  color: #0F766E;
+  line-height: 1.45;
+}
+.price-ai-btn {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #10B981;
+  border-radius: 999rpx;
+  padding: 8rpx 18rpx;
+  flex: none;
+}
+.price-ai-btn:active {
+  transform: scale(0.96);
+}
+
+/* 发布前一键体检 */
+.check-card {
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
+  border-radius: 18rpx;
+  padding: 20rpx 22rpx;
+  margin-bottom: 20rpx;
+}
+.check-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.check-head-l {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+.check-badge {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #4C6FFF;
+  background-color: var(--primary-soft);
+  border-radius: 10rpx;
+  padding: 6rpx 14rpx;
+  flex: none;
+}
+.check-summary {
+  font-size: 23rpx;
+  color: var(--ink-3);
+}
+.check-arrow {
+  font-size: 22rpx;
+  color: #4C6FFF;
+  flex: none;
+}
+.check-list {
+  margin-top: 16rpx;
+  padding-top: 8rpx;
+  border-top: 2rpx solid var(--line);
+}
+.check-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+.check-item:last-child {
+  border-bottom: none;
+}
+.check-ico {
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #D97706;
+  background-color: #FEF3C7;
+  margin-right: 14rpx;
+  flex: none;
+}
+.check-item-ok .check-ico {
+  color: #059669;
+  background-color: #D1FAE5;
+}
+.check-body {
+  flex: 1;
+  min-width: 0;
+}
+.check-label {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+.check-tip {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 4rpx;
+  line-height: 1.45;
+}
+.check-fix {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #4C6FFF;
+  background-color: var(--primary-soft);
+  border-radius: 999rpx;
+  padding: 8rpx 16rpx;
+  margin-left: 12rpx;
+  flex: none;
+}
+.check-fix:active {
+  transform: scale(0.96);
 }
 
 .ai-seed {

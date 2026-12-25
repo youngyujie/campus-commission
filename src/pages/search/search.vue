@@ -63,6 +63,13 @@
       <view class="result-head">
         <text class="result-count">「{{ lastQuery }}」找到 {{ results.length }} 条委托</text>
       </view>
+      <view v-if="aiChips.length" class="ai-understand">
+        <text class="au-badge">✦ AI 理解</text>
+        <view v-for="(c, i) in aiChips" :key="i" class="au-chip">
+          <text class="au-k">{{ c.label }}</text>
+          <text class="au-v">{{ c.value }}</text>
+        </view>
+      </view>
 
       <view v-for="t in results" :key="t.id" class="rcard" @tap="openTask(t)">
         <view class="rcard-top">
@@ -92,6 +99,7 @@
 <script>
 import EmptyState from '../../components/EmptyState.vue'
 import { listTasks, listCategories, guardLogin } from '../../utils/store.js'
+import { semanticSearch } from '../../utils/ai-assist.js'
 
 const HISTORY_KEY = 'cc_search_history_v1'
 
@@ -105,6 +113,7 @@ export default {
       lastQuery: '',
       searched: false,
       results: [],
+      aiChips: [],
       history: [],
       categories: [],
       hot: ['代取快递', '奶茶', 'PPT 美化', '高数辅导', '毕业照跟拍', '搬东西']
@@ -168,7 +177,15 @@ export default {
       this.lastQuery = k
       this.searched = true
       this.saveHistory(k)
-      this.results = listTasks({ keyword: k, audit: 'approved', sort: 'smart' })
+      const all = listTasks({ audit: 'approved', sort: 'smart' })
+      const r = semanticSearch(k, all)
+      this.aiChips = r.chips
+      this.results = r.hasStruct ? r.results : all.filter(
+        (t) =>
+          t.title.toLowerCase().includes(k.toLowerCase()) ||
+          t.desc.toLowerCase().includes(k.toLowerCase()) ||
+          t.place.toLowerCase().includes(k.toLowerCase())
+      )
     },
     openTask(t) {
       uni.navigateTo({ url: '/pages/detail/detail?id=' + t.id })
@@ -357,6 +374,45 @@ export default {
 .result-count {
   font-size: 23rpx;
   color: var(--ink-3);
+}
+.ai-understand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  background-color: #F0FDF9;
+  border: 2rpx solid #BBF7D0;
+  border-radius: 14rpx;
+  padding: 14rpx 16rpx;
+  margin-bottom: 18rpx;
+}
+.au-badge {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #0F9D7F;
+  background-color: #D1FAE5;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  flex: none;
+}
+.au-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  background-color: var(--card);
+  border: 2rpx solid #A7F3D0;
+  border-radius: 999rpx;
+  padding: 6rpx 14rpx;
+}
+.au-k {
+  font-size: 20rpx;
+  color: var(--ink-3);
+}
+.au-v {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #0F766E;
 }
 .rcard {
   background-color: var(--card);
