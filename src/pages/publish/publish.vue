@@ -4,6 +4,12 @@
     <AppHeader title="发布订单" :back="false" />
 
     <view class="body">
+      <!-- 草稿自动保存状态条 -->
+      <view v-if="draftRestored || draftSaved" class="draft-bar">
+        <text class="draft-dot"></text>
+        <text class="draft-text">{{ draftRestored ? '已恢复上次未发完的草稿，可继续编辑' : '草稿已自动保存，离开也不会丢' }}</text>
+      </view>
+
       <!-- ① 一句话发单：AI 解析入口 -->
       <view class="card ai-card">
         <view class="row between">
@@ -388,6 +394,8 @@ export default {
       depositMin: DEPOSIT_MIN,
       quickAmounts: [5, 10, 20, 50, 100],
       errors: {},
+      draftSaved: false,
+      draftRestored: false,
       form: {
         title: '',
         category: '',
@@ -454,6 +462,14 @@ export default {
       return true
     }
   },
+  watch: {
+    form: {
+      deep: true,
+      handler() { this.saveDraft() }
+    },
+    dateValue() { this.saveDraft() },
+    timeValue() { this.saveDraft() }
+  },
   onLoad(options) {
     this.isDesktop = isDesktopNow()
     if (!guardLogin()) return
@@ -472,9 +488,52 @@ export default {
       this.form.desc =
         seed.length >= 10 ? seed : seed + '（补充具体要求、交付方式和时间）'
       this.aiSeeded = true
+    } else {
+      // 草稿自动恢复：上次没发完的内容还在
+      try {
+        const raw = uni.getStorageSync('cc_publish_draft')
+        if (raw) {
+          const d = JSON.parse(raw)
+          if (d && d.form) {
+            Object.keys(this.form).forEach((k) => {
+              if (d.form[k] !== undefined && k !== 'proof' && k !== 'attachments') {
+                this.form[k] = d.form[k]
+              }
+            })
+            if (d.dateValue) this.dateValue = d.dateValue
+            if (d.timeValue) this.timeValue = d.timeValue
+            this.draftRestored = true
+          }
+        }
+      } catch (e) {}
     }
   },
   methods: {
+    // 草稿自动保存：防抖写入，输入中断也不丢
+    saveDraft() {
+      const f = this.form
+      const hasContent = f.title || f.desc || f.budget || f.place || f.category
+      if (!hasContent) {
+        try { uni.removeStorageSync('cc_publish_draft') } catch (e) {}
+        return
+      }
+      clearTimeout(this._draftTimer)
+      this._draftTimer = setTimeout(() => {
+        try {
+          uni.setStorageSync('cc_publish_draft', JSON.stringify({
+            form: {
+              title: f.title, category: f.category, desc: f.desc,
+              budget: f.budget, itemPrice: f.itemPrice, place: f.place,
+              building: f.building, urgent: f.urgent, anonymous: f.anonymous
+            },
+            dateValue: this.dateValue,
+            timeValue: this.timeValue,
+            at: Date.now()
+          }))
+          this.draftSaved = true
+        } catch (e) {}
+      }, 350)
+    },
     // 一句话发单：本地解析，抽取类型/报酬/地点/时间并回填表单
     parseOneSentence() {
       const text = String(this.aiText || '').trim()
@@ -615,8 +674,12 @@ export default {
         return
       }
       // 记住刚发布的单，回大厅后高亮 + 轻触感 + 成功提示
-      try { uni.setStorageSync('cc_just_published', r.task && r.task.id) } catch (e) {}
-      haptic('light')
+      try {
+        uni.setStorageSync('cc_just_published', r.task && r.task.id)
+        uni.removeStorageSync('cc_publish_draft')
+      } catch (e) {}
+      this.draftSaved = false
+      haptic('success')
       toastSuccess(r.msg)
       setTimeout(() => {
         const pages = getCurrentPages()
@@ -780,6 +843,29 @@ export default {
   color: var(--ink-3);
   line-height: 1.5;
 }
+.draft-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  background-color: var(--card);
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  padding: 14rpx 20rpx;
+  margin-bottom: 18rpx;
+}
+.draft-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background-color: #10B981;
+  flex: none;
+}
+.draft-text {
+  font-size: 23rpx;
+  color: var(--ink-3);
+}
+
 .ai-seed {
   background-color: #EFF6FF;
   border: 2rpx solid #BFDBFE;

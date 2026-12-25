@@ -87,12 +87,34 @@ export function toastInfo(msg, opts) {
   show('info', msg, opts)
 }
 
-// 轻触感：只在关键成功节点调用，不支持的端静默跳过
+// 触觉分层：不同语义用不同震动节奏，闭眼也能分辨结果
+//   light 轻点 / medium 长按触发 / heavy 重要操作
+//   success 短促两下上扬 / error 长震两下 / warning 中等三下
+const VIBRATE_PATTERN = {
+  light: 8,
+  medium: 20,
+  heavy: 35,
+  success: [12, 36, 22],
+  error: [45, 30, 45],
+  warning: [24, 26, 24]
+}
+
 export function haptic(type) {
   // #ifdef H5
   try {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(type === 'medium' ? 20 : 10)
+      navigator.vibrate(VIBRATE_PATTERN[type] || VIBRATE_PATTERN.light)
+    }
+  } catch (e) {
+    /* 忽略 */
+  }
+  // #endif
+  // #ifndef H5
+  try {
+    if (type === 'error' || type === 'heavy') {
+      uni.vibrateLong && uni.vibrateLong()
+    } else if (uni.vibrateShort) {
+      uni.vibrateShort({ type: 'light' })
     }
   } catch (e) {
     /* 忽略 */

@@ -1,5 +1,5 @@
 <template>
-  <view class="tc" :class="{ 'tc-dim': dimmed }" @tap="open">
+  <view class="tc" :class="{ 'tc-dim': dimmed, 'tc-fav': favOn }" @tap="open" @longpress="openSheet">
     <!-- 左侧类型色条：让类型可扫视 -->
     <view class="tc-bar" :style="{ backgroundColor: task.cat.color }"></view>
 
@@ -9,7 +9,14 @@
       <text class="tc-status" :style="{ color: statusView.color }">{{ statusView.text }}</text>
       <text v-if="task.urgent && task.status === 'pending' && !task.expired" class="tc-flag">加急</text>
       <text v-if="showAudit && task.audit !== 'approved'" class="tc-flag tc-flag-warn">{{ task.au.name }}</text>
+      <text v-if="favOn" class="tc-fav-ico">★</text>
       <text class="tc-cat">{{ task.cat.emoji }} {{ task.cat.name }}</text>
+    </view>
+
+    <!-- 悬停快捷操作 -->
+    <view class="tc-quick" @tap.stop="">
+      <text class="tq-btn" :class="{ 'tq-on': favOn }" @tap.stop="toggleFav">{{ favOn ? '★' : '☆' }}</text>
+      <text class="tq-btn" @tap.stop="copyNo">复制</text>
     </view>
 
     <text class="tc-title">{{ task.title }}</text>
@@ -50,7 +57,8 @@
 
 <script>
 import Avatar from './Avatar.vue'
-import { currentUser } from '../utils/store.js'
+import { currentUser, isFavoriteTask, toggleFavoriteTask } from '../utils/store.js'
+import { toastSuccess, toastError, haptic, copyText } from '../utils/feedback.js'
 
 export default {
   name: 'TaskCard',
@@ -58,6 +66,12 @@ export default {
   props: {
     task: { type: Object, required: true },
     showAudit: { type: Boolean, default: false }
+  },
+  data() {
+    return { favOn: false }
+  },
+  created() {
+    this.favOn = isFavoriteTask(this.task.id)
   },
   computed: {
     me() {
@@ -120,7 +134,36 @@ export default {
       const a = this.action
       if (!a) return
       const suffix = a.type === 'take' ? '&take=1' : ''
+      haptic('medium')
       uni.navigateTo({ url: '/pages/detail/detail?id=' + this.task.id + suffix })
+    },
+    toggleFav() {
+      const before = this.favOn
+      this.favOn = !before
+      let res
+      try { res = toggleFavoriteTask(this.task.id) } catch (e) { res = { ok: false } }
+      if (!res || !res.ok) {
+        this.favOn = before
+        toastError('收藏失败，请重试')
+        return
+      }
+      haptic(res.on ? 'success' : 'light')
+      toastSuccess(res.on ? '已收藏' : '已取消收藏')
+    },
+    copyNo() {
+      haptic('light')
+      copyText(this.task.id, '委托编号')
+    },
+    openSheet() {
+      haptic('medium')
+      uni.showActionSheet({
+        itemList: [this.favOn ? '取消收藏' : '收藏委托', '复制委托编号', '查看委托详情'],
+        success: (r) => {
+          if (r.tapIndex === 0) this.toggleFav()
+          else if (r.tapIndex === 1) this.copyNo()
+          else if (r.tapIndex === 2) this.open()
+        }
+      })
     }
   }
 }
@@ -138,12 +181,54 @@ export default {
   box-sizing: border-box;
   /* 边缘立体化：柔和离背投影（参数克制），让卡片独立于背景、彼此区分更明显 */
   box-shadow: 0 10rpx 26rpx rgba(15, 23, 42, 0.055);
+  cursor: pointer;
   transition: transform 280ms cubic-bezier(0, 0, 0.58, 1),
     box-shadow 280ms cubic-bezier(0, 0, 0.58, 1),
-    border-color 280ms cubic-bezier(0, 0, 0.58, 1);
+    border-color 220ms ease;
 }
 .tc-dim {
   opacity: 0.72;
+}
+.tc-fav {
+  border-color: #FBBF24;
+}
+.tc-fav-ico {
+  margin-left: 10rpx;
+  font-size: 24rpx;
+  color: #F59E0B;
+}
+.tc-quick {
+  position: absolute;
+  right: 24rpx;
+  top: 22rpx;
+  display: flex;
+  flex-direction: row;
+  gap: 8rpx;
+  opacity: 0;
+  transform: translateY(-6rpx);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.tq-btn {
+  height: 40rpx;
+  line-height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 999rpx;
+  background-color: var(--bg);
+  border: 2rpx solid var(--line);
+  font-size: 21rpx;
+  color: var(--ink-3);
+}
+.tq-btn.tq-on {
+  color: #F59E0B;
+  border-color: #FDE68A;
+}
+@media (hover: hover) {
+  .tc:hover .tc-quick {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
 }
 .tc-bar {
   position: absolute;
@@ -155,13 +240,14 @@ export default {
 @media (hover: hover) {
   .tc:hover {
     transform: translateY(-6rpx) scale(1.012);
-    border-color: #BFDBFE;
+    border-color: #93C5FD;
     box-shadow: 0 20rpx 44rpx rgba(37, 99, 235, 0.16);
   }
 }
+/* 手机端按下：下压回弹，模拟实体按键 */
 .tc:active {
-  transform: translateY(-3rpx) scale(1.01);
-  box-shadow: 0 14rpx 32rpx rgba(37, 99, 235, 0.13);
+  transform: translateY(4rpx) scale(0.985);
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
 }
 
 /* 状态行 */

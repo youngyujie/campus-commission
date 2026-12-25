@@ -57,19 +57,19 @@
     <view class="stats-wrap">
       <view class="stats-grid">
         <view class="stat-card">
-          <text class="stat-num">{{ my.publishedCount }}</text>
+          <text class="stat-num">{{ statAnim.published }}</text>
           <text class="stat-label">我发布的</text>
         </view>
         <view class="stat-card">
-          <text class="stat-num">{{ my.takenCount }}</text>
+          <text class="stat-num">{{ statAnim.taken }}</text>
           <text class="stat-label">我接取的</text>
         </view>
         <view class="stat-card">
-          <text class="stat-num">{{ my.doneCount }}</text>
+          <text class="stat-num">{{ statAnim.done }}</text>
           <text class="stat-label">我完成的</text>
         </view>
         <view class="stat-card">
-          <text class="stat-num" :class="{ 'stat-num-dim': !my.avgStars }">{{ my.avgStars || '暂无' }}</text>
+          <text class="stat-num" :class="{ 'stat-num-dim': !my.avgStars }">{{ my.avgStars ? statAnim.avgStars : '暂无' }}</text>
           <text class="stat-label">我的评分</text>
         </view>
       </view>
@@ -105,7 +105,7 @@
 
         <!-- 桌面端：扁平行（悬停上浮） -->
         <view v-if="isDesktop" class="rows">
-          <view v-for="t in sec.tasks" :key="t.id" class="row" :class="{ 'just-pub': justPublished === t.id }" @tap="openTask(t)">
+          <view v-for="t in sec.tasks" :key="t.id" class="row" :class="{ 'just-pub': justPublished === t.id, 'row-fav': favOn[t.id] }" @tap="openTask(t)" @longpress="openSheet(t)">
             <view class="row-ico"><CatIcon :cat="t.cat.key" :size="34" /></view>
             <view class="row-main">
               <text class="row-title">{{ t.title }}</text>
@@ -118,14 +118,21 @@
               </view>
             </view>
             <text class="row-price">{{ t.budgetLabel }}</text>
+            <!-- 悬停快捷操作：渐进式呈现，平时隐藏不扰视线 -->
+            <view class="row-quick" @tap.stop="">
+              <text class="rq-btn" :class="{ 'rq-on': favOn[t.id] }" @tap.stop="toggleFav(t)">{{ favOn[t.id] ? '★' : '☆' }}</text>
+              <text class="rq-btn" @tap.stop="copyTaskNo(t)">复制</text>
+              <text class="rq-btn rq-more" @tap.stop="openSheet(t)">更多</text>
+            </view>
           </view>
         </view>
 
         <!-- 手机端：卡片（点按上浮） -->
         <view v-else class="cards">
-          <view v-for="t in sec.tasks" :key="t.id" class="mcard" :class="{ 'just-pub': justPublished === t.id }" @tap="openTask(t)">
+          <view v-for="t in sec.tasks" :key="t.id" class="mcard" :class="{ 'just-pub': justPublished === t.id, 'row-fav': favOn[t.id] }" @tap="openTask(t)" @longpress="openSheet(t)">
             <view class="mcard-head">
               <text class="mcard-title">{{ t.title }}</text>
+              <text v-if="favOn[t.id]" class="mcard-fav">★</text>
               <text class="mcard-status" :style="{ color: statusColor(t) }">{{ statusText(t) }}</text>
             </view>
             <view class="mcard-meta">
@@ -196,6 +203,32 @@
       </view>
     </view>
 
+    <!-- 长按快捷菜单：底部弹出，触摸遮罩或选项后收起 -->
+    <view v-if="sheetTask" class="ms-mask" @tap="closeSheet">
+      <view class="ms-sheet" @tap.stop="">
+        <view class="ms-head">
+          <text class="ms-title">{{ sheetTask.title }}</text>
+          <text class="ms-sub">{{ sheetTask.budgetLabel }} · {{ sheetTask.place }}</text>
+        </view>
+        <view class="ms-item" @tap="sheetFav">
+          <text class="ms-ico">{{ favOn[sheetTask.id] ? '★' : '☆' }}</text>
+          <text class="ms-txt">{{ favOn[sheetTask.id] ? '取消收藏' : '收藏这条委托' }}</text>
+        </view>
+        <view class="ms-item" @tap="sheetCopy">
+          <text class="ms-ico">⧉</text>
+          <text class="ms-txt">复制委托编号</text>
+        </view>
+        <view class="ms-item" @tap="sheetOpen">
+          <text class="ms-ico">›</text>
+          <text class="ms-txt">查看详情</text>
+        </view>
+        <view class="ms-cancel" @tap="closeSheet">取消</view>
+      </view>
+    </view>
+
+    <!-- 成功轻庆祝：乐观更新成功时的短暂勾号弹跳 -->
+    <view v-if="celebrating" class="celebrate"><text class="celebrate-ico">✓</text></view>
+
     <SideNav v-if="isDesktop" active="hall" :unread="unread" />
     <TabBar v-else active="hall" :unread="unread" />
   </view>
@@ -217,8 +250,11 @@ import {
   guardLogin,
   myStats,
   unreadCount,
-  dataTick
+  dataTick,
+  isFavoriteTask,
+  toggleFavoriteTask
 } from '../../utils/store.js'
+import { toastSuccess, toastError, toastInfo, haptic, copyText } from '../../utils/feedback.js'
 
 export default {
   components: { TabBar, SideNav, EmptyState, Avatar, CatIcon },
@@ -251,7 +287,12 @@ export default {
         '今晚 8 点前把奶茶送到 3 号楼',
         '帮我从东门取两个快递',
         '找人帮忙剪个 2 分钟短片'
-      ]
+      ],
+      // 微交互：统计数字滚动 + 长按快捷菜单 + 乐观收藏
+      statAnim: { published: 0, taken: 0, done: 0, avgStars: 0 },
+      sheetTask: null,
+      favOn: {},
+      celebrating: false
     }
   },
   computed: {
@@ -353,6 +394,8 @@ export default {
       }, 600)
     }
     this.$nextTick(() => setTimeout(() => this.measure(), 120))
+    this.syncFavState()
+    this.rollStats()
   },
   // 下拉刷新：无论成功失败都要 stopPullDownRefresh，否则会一直转圈
   async onPullDownRefresh() {
@@ -449,6 +492,96 @@ export default {
     setOnline(online) { this.setNetwork(!online) },
     isTap() {
       return !this._moved
+    },
+    /* ===== 微交互：统计数字滚动 ===== */
+    rollStats() {
+      const m = this.my
+      const target = {
+        published: m.publishedCount || 0,
+        taken: m.takenCount || 0,
+        done: m.doneCount || 0,
+        avgStars: m.avgStars || 0
+      }
+      const from = { published: 0, taken: 0, done: 0, avgStars: 0 }
+      const dur = 620
+      const t0 = Date.now()
+      clearInterval(this._rollTimer)
+      this._rollTimer = setInterval(() => {
+        const p = Math.min(1, (Date.now() - t0) / dur)
+        const ease = 1 - Math.pow(1 - p, 3)
+        const cur = {}
+        Object.keys(target).forEach((k) => {
+          cur[k] = k === 'avgStars'
+            ? Math.round(target[k] * ease * 10) / 10
+            : Math.round(target[k] * ease)
+        })
+        this.statAnim = cur
+        if (p >= 1) clearInterval(this._rollTimer)
+      }, 32)
+    },
+    /* ===== 微交互：收藏态同步 + 乐观更新 ===== */
+    syncFavState() {
+      const map = {}
+      this.sections.forEach((s) => s.tasks.forEach((t) => {
+        map[t.id] = isFavoriteTask(t.id)
+      }))
+      this.favOn = map
+    },
+    toggleFav(t) {
+      if (!this.isTap()) return
+      const before = !!this.favOn[t.id]
+      // 乐观更新：先改 UI，再落库，失败回滚
+      this.$set(this.favOn, t.id, !before)
+      let res
+      try {
+        res = toggleFavoriteTask(t.id)
+      } catch (e) {
+        res = { ok: false }
+      }
+      if (!res || !res.ok) {
+        this.$set(this.favOn, t.id, before)
+        toastError('收藏失败，请重试')
+        return
+      }
+      haptic(res.on ? 'success' : 'light')
+      toastSuccess(res.on ? '已收藏这条委托' : '已取消收藏')
+      this.celebrate()
+    },
+    copyTaskNo(t) {
+      if (!this.isTap()) return
+      haptic('light')
+      copyText(t.id, '委托编号')
+    },
+    celebrate() {
+      this.celebrating = true
+      clearTimeout(this._celTimer)
+      this._celTimer = setTimeout(() => { this.celebrating = false }, 700)
+    },
+    /* ===== 微交互：长按快捷菜单 ===== */
+    openSheet(t) {
+      this.sheetTask = t
+      haptic('medium')
+    },
+    closeSheet() {
+      this.sheetTask = null
+    },
+    sheetFav() {
+      if (!this.sheetTask) return
+      const t = this.sheetTask
+      this.toggleFav(t)
+      this.closeSheet()
+    },
+    sheetCopy() {
+      if (!this.sheetTask) return
+      const t = this.sheetTask
+      this.copyTaskNo(t)
+      this.closeSheet()
+    },
+    sheetOpen() {
+      if (!this.sheetTask) return
+      const t = this.sheetTask
+      this.closeSheet()
+      this.openTask(t)
     },
     goSearch() {
       if (!this.isTap()) return
@@ -964,6 +1097,7 @@ export default {
   row-gap: 24rpx;
 }
 .row {
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -972,21 +1106,86 @@ export default {
   border-radius: 20rpx;
   padding: 22rpx 24rpx;
   box-sizing: border-box;
+  cursor: pointer;
   box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
   transition: transform 280ms cubic-bezier(0, 0, 0.58, 1),
-    box-shadow 280ms cubic-bezier(0, 0, 0.58, 1);
+    box-shadow 280ms cubic-bezier(0, 0, 0.58, 1),
+    border-color 220ms ease;
 }
 @media (hover: hover) {
   .row:hover {
     transform: translateY(-4rpx) scale(1.008);
-    box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.13);
+    border-color: #93C5FD;
+    box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.15);
   }
+  .row:hover .row-quick {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .row:hover .row-price {
+    opacity: 0;
+  }
+}
+.row-price {
+  transition: opacity 180ms ease;
 }
 /* 桌面端点击也走按下反馈；触屏设备按下同样生效 */
 .row:active {
-  transform: translateY(1rpx) scale(0.995);
+  transform: translateY(2rpx) scale(0.988);
   background-color: #f7f9fc;
-  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.05);
+}
+.row-fav {
+  border-color: #FBBF24;
+}
+/* 悬停渐进式浮现的快捷操作 */
+.row-quick {
+  position: absolute;
+  right: 20rpx;
+  top: 50%;
+  transform: translate(8rpx, -50%);
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx 8rpx 6rpx 20rpx;
+  border-radius: 999rpx;
+  background-color: var(--card);
+  box-shadow: -16rpx 0 20rpx 8rpx var(--card);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.rq-btn {
+  height: 44rpx;
+  line-height: 44rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  background-color: var(--bg);
+  border: 2rpx solid var(--line);
+  font-size: 22rpx;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.rq-btn:hover {
+  background-color: var(--primary-soft);
+  border-color: #93C5FD;
+  color: #2563EB;
+}
+.rq-btn.rq-on {
+  color: #F59E0B;
+  border-color: #FDE68A;
+  background-color: #FFFBEB;
+}
+.rq-more {
+  background-color: #4C6FFF;
+  border-color: #4C6FFF;
+  color: #fff;
+}
+.rq-more:hover {
+  background-color: #3B5BEF;
+  color: #fff;
 }
 .row-ico {
   width: 64rpx;
@@ -1055,13 +1254,21 @@ export default {
   padding: 24rpx 26rpx;
   margin-bottom: 24rpx;
   box-sizing: border-box;
+  cursor: pointer;
   box-shadow: 0 10rpx 26rpx rgba(15, 23, 42, 0.055);
-  transition: transform 280ms cubic-bezier(0, 0, 0.58, 1),
-    box-shadow 280ms cubic-bezier(0, 0, 0.58, 1);
+  transition: transform 220ms cubic-bezier(0, 0, 0.58, 1),
+    box-shadow 220ms cubic-bezier(0, 0, 0.58, 1);
 }
+/* 手机端按下：轻微下压（模拟实体按键） */
 .mcard:active {
-  transform: translateY(2rpx) scale(0.992);
-  box-shadow: 0 6rpx 14rpx rgba(15, 23, 42, 0.07);
+  transform: translateY(4rpx) scale(0.976);
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
+}
+.mcard-fav {
+  font-size: 26rpx;
+  color: #F59E0B;
+  margin-right: 10rpx;
+  flex: none;
 }
 .mcard-head {
   display: flex;
@@ -1313,5 +1520,110 @@ export default {
   .hero-title {
     font-size: 38rpx;
   }
+}
+
+/* ============ 长按快捷菜单 ============ */
+.ms-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  background-color: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ms-sheet {
+  width: 100%;
+  max-width: 720rpx;
+  background-color: var(--card);
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 28rpx 28rpx 40rpx;
+  box-sizing: border-box;
+  animation: msUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes msUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.ms-head {
+  padding: 8rpx 12rpx 24rpx;
+  border-bottom: 2rpx solid var(--line);
+  margin-bottom: 12rpx;
+}
+.ms-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ms-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 8rpx;
+}
+.ms-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 96rpx;
+  padding: 0 12rpx;
+  border-radius: 16rpx;
+}
+.ms-item:active {
+  background-color: var(--bg);
+}
+.ms-ico {
+  width: 56rpx;
+  font-size: 32rpx;
+  color: var(--ink-3);
+  text-align: center;
+}
+.ms-txt {
+  font-size: 28rpx;
+  color: var(--ink);
+}
+.ms-cancel {
+  margin-top: 16rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  background-color: var(--bg);
+  font-size: 28rpx;
+  color: var(--ink-3);
+}
+
+/* ============ 成功轻庆祝 ============ */
+.celebrate {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 950;
+  width: 128rpx;
+  height: 128rpx;
+  margin-left: -64rpx;
+  margin-top: -64rpx;
+  border-radius: 50%;
+  background-color: rgba(16, 185, 129, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: celPop 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+.celebrate-ico {
+  font-size: 64rpx;
+  color: #fff;
+  font-weight: 800;
+}
+@keyframes celPop {
+  0% { transform: scale(0.4); opacity: 0; }
+  35% { transform: scale(1.12); opacity: 1; }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.2); opacity: 0; }
 }
 </style>
