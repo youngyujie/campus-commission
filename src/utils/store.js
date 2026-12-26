@@ -1,7 +1,7 @@
 // 本地数据层：所有业务逻辑集中在这里，页面只负责展示
 // 存储方案：uni.setStorageSync（H5 / 小程序通用），单机演示无需后端
 import { ref } from 'vue'
-import { seedState } from './seed.js'
+import { seedState, ensureDemoSeed } from './seed.js'
 import { readAccounts, writeAccounts } from './vault.js'
 import { call, get, isRemote, isServerUp, setToken } from './api.js'
 import {
@@ -83,6 +83,16 @@ export function init() {
       if (!Array.isArray(state.reports)) state.reports = []
       mergeVault()
       migrateUsers()
+      // 演示数据升级：刷新演示订单截止时间、补齐每个分类的待接单委托（不动用户自己的数据）
+      if (ensureDemoSeed(state)) {
+        try {
+          uni.setStorageSync(KEY, state)
+          stateStamp = Date.now()
+          uni.setStorageSync(STAMP_KEY, stateStamp)
+        } catch (e) {
+          /* 忽略 */
+        }
+      }
       stateStamp = readStamp()
       return state
     }

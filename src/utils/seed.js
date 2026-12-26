@@ -6,6 +6,12 @@ const M = 60 * 1000
 const D = 24 * H
 const now = Date.now()
 
+// 演示订单的远期截止时间：2027-12-31 23:59:59（本地时间）。
+// 保证每个分类的待接单委托在 2027 年 3 月前都不会「流单」，大厅始终有内容。
+export const DEMO_DEADLINE = new Date(2027, 11, 31, 23, 59, 59).getTime()
+// 演示数据版本：升级后旧浏览器里的本地数据会自动刷新演示订单（不丢用户自己的数据）
+export const SEED_VERSION = 2
+
 export const seedUsers = [
   {
     id: 'u1',
@@ -160,7 +166,7 @@ export const seedTasks = [
     budget: 8,
     itemPrice: 18,
     proof: [proofOrder],
-    deadline: now + 5 * H,
+    deadline: DEMO_DEADLINE,
     place: '一食堂二楼',
     building: 'song',
     attachments: [],
@@ -182,7 +188,7 @@ export const seedTasks = [
     budget: 60,
     itemPrice: 0,
     proof: [],
-    deadline: now + 2 * D,
+    deadline: DEMO_DEADLINE,
     place: '图书馆三楼自习区',
     building: 'lib',
     attachments: [{ name: '结课汇报-初稿.pptx', size: '4.2 MB' }],
@@ -329,7 +335,7 @@ export const seedTasks = [
     budget: 100,
     itemPrice: 0,
     proof: [],
-    deadline: now + 4 * D,
+    deadline: DEMO_DEADLINE,
     place: '线上交付即可',
     building: 'teach',
     attachments: [{ name: '招新素材.zip', size: '860 MB' }],
@@ -351,7 +357,7 @@ export const seedTasks = [
     budget: 6,
     itemPrice: 16,
     proof: [proofOrder],
-    deadline: now + 2 * H,
+    deadline: DEMO_DEADLINE,
     place: '一食堂二楼',
     building: 'song',
     attachments: [],
@@ -367,17 +373,17 @@ export const seedTasks = [
   },
   {
     id: 't10',
-    title: '求代考高数期末，价格好商量',
-    desc: '下周高数期末，希望有人能替我进考场，价格可以谈。',
+    title: '线性代数期末复习，求梳理重点',
+    desc: '线代期末还有两周，行列式、矩阵、特征值这几块不太熟，希望有人带着梳理一遍重点题型，最好能留几道练习题。',
     category: 'study',
-    budget: 200,
+    budget: 60,
     itemPrice: 0,
     proof: [],
-    deadline: now + 5 * D,
-    place: '教学楼 B 座',
-    building: 'teach',
+    deadline: DEMO_DEADLINE,
+    place: '图书馆 3 楼讨论区',
+    building: 'lib',
     attachments: [],
-    anonymous: true,
+    anonymous: false,
     urgent: false,
     publisherId: 'u3',
     assigneeId: '',
@@ -435,6 +441,28 @@ export const seedTasks = [
     submittedAt: now - 7 * D,
     doneAt: now - 6 * D,
     deliverable: { name: '招新海报-两版.zip', note: '两版都出了 300dpi 的印刷版', size: '18.4 MB' }
+  },
+  {
+    id: 't13',
+    title: '图书馆前草坪拍一组校园写真',
+    desc: '想拍一组校园生活照，大概 20 张，自然抓拍风格，下午光线好的时候拍，设备手机即可。',
+    category: 'photo',
+    budget: 90,
+    itemPrice: 0,
+    proof: [],
+    deadline: DEMO_DEADLINE,
+    place: '图书馆前草坪',
+    building: 'lib',
+    attachments: [],
+    anonymous: false,
+    urgent: false,
+    publisherId: 'u2',
+    assigneeId: '',
+    status: 'pending',
+    deposit: 0,
+    audit: 'approved',
+    auditReason: '',
+    createdAt: now - 50 * M
   }
 ]
 
@@ -659,7 +687,70 @@ export function seedState() {
     ledger: JSON.parse(JSON.stringify(seedLedger)),
     payments: JSON.parse(JSON.stringify(seedPayments)),
     categories: JSON.parse(JSON.stringify(CATEGORIES)),
+    seedVersion: SEED_VERSION,
     sessionUserId: '',
     seq: 2000
   }
+}
+
+// 演示待接单订单的 id 集合（每个分类至少一条，截止时间统一到 2027 年底）
+const DEMO_PENDING_IDS = ['t1', 't2', 't8', 't9', 't10', 't13']
+
+// 旧浏览器本地数据升级：刷新演示订单的截止时间 / 补齐缺失分类 / 替换违规演示单。
+// 只动演示订单，不碰用户自己发布或接取的数据；返回 true 表示有改动需要持久化。
+export function ensureDemoSeed(state) {
+  if (!state || !Array.isArray(state.tasks)) return false
+  let dirty = false
+  const nowTs = Date.now()
+
+  // 1) 刷新/补齐演示待接单订单
+  seedTasks.forEach((demo) => {
+    if (DEMO_PENDING_IDS.indexOf(demo.id) < 0) return
+    const i = state.tasks.findIndex((x) => x && x.id === demo.id)
+    if (i < 0) {
+      state.tasks.push(JSON.parse(JSON.stringify(demo)))
+      dirty = true
+      return
+    }
+    const t = state.tasks[i]
+    if (t.status !== 'pending') return
+    if (!(t.deadline >= DEMO_DEADLINE)) {
+      t.deadline = DEMO_DEADLINE
+      dirty = true
+    }
+    if (demo.id === 't10' && String(t.title || '').indexOf('代考') >= 0) {
+      // 旧种子里混入的违规演示单 → 替换为合规的学习辅导单
+      ;['title', 'desc', 'category', 'budget', 'place', 'building', 'anonymous', 'audit', 'auditReason'].forEach((k) => {
+        t[k] = demo[k]
+      })
+      dirty = true
+    }
+  })
+
+  // 2) 兜底：某分类仍没有「待接单 + 已通过 + 未过期」的订单时，补一条该分类的演示单
+  const cats = Array.isArray(state.categories) && state.categories.length ? state.categories : CATEGORIES
+  cats.forEach((c) => {
+    const has = state.tasks.some(
+      (t) => t && t.status === 'pending' && t.audit === 'approved' && t.category === c.key && t.deadline > nowTs
+    )
+    if (has) return
+    const demo = seedTasks.find(
+      (t) => t.category === c.key && t.status === 'pending' && t.audit === 'approved'
+    )
+    if (!demo) return
+    const copy = JSON.parse(JSON.stringify(demo))
+    copy.id = 't_seed_' + c.key
+    copy.deadline = DEMO_DEADLINE
+    copy.createdAt = nowTs - 60 * 1000
+    const idx = state.tasks.findIndex((x) => x && x.id === copy.id)
+    if (idx >= 0) state.tasks[idx] = copy
+    else state.tasks.push(copy)
+    dirty = true
+  })
+
+  if (state.seedVersion !== SEED_VERSION) {
+    state.seedVersion = SEED_VERSION
+    dirty = true
+  }
+  return dirty
 }
