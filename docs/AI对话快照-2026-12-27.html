@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 协作 · Prompt 历史快照（2026-12 迭代） · campus-commission</title>
+<style>
+  :root{
+    --blue:#4c6fff; --blue-d:#3a54d6; --purple:#6d5ce7;
+    --ink:#1f2937; --ink2:#4b5563; --muted:#8b95a7;
+    --line:#e6e9f0; --bg:#eef1f7; --card:#ffffff;
+    --user-bub:#4c6fff; --ai-bub:#f7f8fc;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    padding:36px 0 64px;
+  }
+  .page-head{width:900px; margin:0 auto 28px; text-align:center;}
+  .page-head h1{font-size:22px; margin:0 0 8px; letter-spacing:.5px;}
+  .page-head p{margin:0; color:var(--muted); font-size:13px;}
+
+  .chat-window{
+    width:900px; margin:0 auto 40px; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    box-shadow:0 18px 44px -18px rgba(31,41,55,.22), 0 4px 14px rgba(31,41,55,.06);
+  }
+  .cw-topbar{
+    height:60px; padding:0 20px; display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(100deg,#fbfcff 0%,#f4f6ff 100%); border-bottom:1px solid var(--line);
+  }
+  .cw-title{display:flex; align-items:center; gap:10px; font-size:15px; font-weight:600;}
+  .cw-logo{
+    width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; font-size:16px;
+  }
+  .cw-title .badge{
+    font-size:11px; font-weight:600; color:var(--blue-d); background:#e8edff;
+    padding:3px 9px; border-radius:999px; margin-left:2px;
+  }
+  .cw-meta{font-size:12px; color:var(--muted);}
+
+  .cw-body{padding:26px 26px 22px; background:#fcfdff;}
+  .msg{display:flex; gap:12px; margin-bottom:22px; align-items:flex-start;}
+  .msg:last-child{margin-bottom:0;}
+  .msg.user{flex-direction:row-reverse;}
+  .avatar{
+    flex:0 0 36px; width:36px; height:36px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:600;
+  }
+  .av-user{background:linear-gradient(135deg,#5b6c7a,#39434d);}
+  .av-ai{background:linear-gradient(135deg,var(--blue),var(--purple)); font-size:18px;}
+  .bubble{max-width:690px;}
+  .msg-label{font-size:12px; color:var(--muted); margin:0 0 6px;}
+  .msg.user .msg-label{text-align:right;}
+  .msg-text{
+    font-size:14px; line-height:1.75; padding:13px 16px; border-radius:12px;
+    background:var(--ai-bub); border:1px solid var(--line); color:var(--ink2);
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .msg.user .msg-text{
+    background:var(--user-bub); color:#fff; border-color:var(--user-bub);
+    border-top-right-radius:3px;
+  }
+  .msg.ai .msg-text{border-top-left-radius:3px;}
+  .msg-text .code{
+    display:block; background:#eef1f8; color:#33406b; border:1px solid #dfe4f2;
+    border-radius:8px; padding:10px 12px; margin:8px 0; font-family:"SF Mono",Consolas,Monaco,monospace;
+    font-size:12.5px; line-height:1.6; white-space:pre-wrap;
+  }
+  .msg.user .msg-text .code{background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.28);}
+  .msg-text b{color:var(--ink);}
+  .msg.user .msg-text b{color:#fff;}
+  .msg-text ul{margin:6px 0; padding-left:20px;}
+  .msg-text li{margin:3px 0;}
+  .tip{
+    display:inline-block; font-size:11px; color:#0f9d7f; background:#e8faf4;
+    border:1px solid #b6ecd9; border-radius:6px; padding:2px 8px; margin-top:8px;
+  }
+  .cw-foot{
+    padding:11px 20px; border-top:1px solid var(--line); background:#fafbfe;
+    font-size:11px; color:#aab2c0; display:flex; justify-content:space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>AI 协作 · Prompt 历史快照（2026-12 迭代）</h1>
+    <p>campus-commission 校园委托平台 · 内容侧 / 深色模式 / 8 项交互反馈 / 4 项本地 AI 提效 · 依据真实会话记录整理</p>
+  </div>
+  <div id="app"></div>
+
+<script>
+const convs = [
+  {
+    title:'内容侧：一句话发单 AI 解析 + 近 7 日趋势图',
+    badge:'迭代 ⑤',
+    meta:'2026-12-17 · 提交 796c889',
+    msgs:[
+      { who:'user', html:`给我看看内容侧的预览图` },
+      { who:'ai', html:`按老规矩在独立分支 <b>preview/content</b> 真实实现后抓帧（不是示意图），主分支和线上未动。
+<ul>
+<li><b>① 一句话发单 AI 解析</b>（新增 <b>src/utils/nlp.js</b>）：输入一句话点「智能解析」，本地规则引擎抽取类型 / 报酬 / 地点 / 楼栋 / 截止时间，一键填好整张表单并回显识别结果。实测「明天下午3点帮我去菜鸟驿站取个中通快递，5号楼，给8块钱」→ 识别出 <b>代取代买 / ¥8 / 5号学生公寓 / 明天15:00</b>；</li>
+<li><b>② 管理端近 7 日趋势图</b>（新增 <b>adminTrends()</b>）：纯 SVG 双折线（发布蓝 / 完成薄荷绿），带渐变填充、日期轴、涨跌幅、底部汇总，数据由真实订单按天聚合；不引任何图表库。</li>
+</ul>
+<span class="tip">实现中自修：uni-app 会编译掉 SVG 内 &lt;text&gt; → 日期轴改用 HTML .chart-xaxis</span>` },
+      { who:'user', html:`开始内容侧的修改` },
+      { who:'ai', html:`<b>preview/content</b> 已 fast-forward 合并进 main（796c889）；重建单文件 719,594 字节（md5 ff74cee5），部署并 curl 校验线上一致。<span class="tip">✓ 已上线</span>` }
+    ]
+  },
+  {
+    title:'深色模式 + 手机端遗漏修复',
+    badge:'迭代 ⑥',
+    meta:'2026-12-17 · 提交 d45905f → e4bcd56',
+    msgs:[
+      { who:'user', html:`深色模式预览图` },
+      { who:'ai', html:`页面里有 400+ 处硬编码色值 → 用<b>脚本批量令牌化 + 令牌整体换值</b>：按 CSS 属性语义把 25 个页面高频硬编码色换成变量（背景→--card、深字→--ink），深色主题下只需重定义一套令牌，全站一次跟随。
+<ul>
+<li>个人中心新增<b>深色模式开关</b>（utils/theme.js，localStorage: cc_theme，刷新记忆）；</li>
+<li>顺手修掉头图浅色白带（#f6f8ff → var(--card)）；</li>
+<li>桌面登录页单独适配 .auth .d-wrap/.bg/.card 夜景；8 页深色冒烟 0 报错。</li>
+</ul>` },
+      { who:'user', html:`手机端没有做吗` },
+      { who:'ai', html:`你问得对，而且真问出问题了——之前<b>只抓了桌面端验证，没实测手机端</b>。补测发现真 Bug：手机端登录页（.auth &gt; .m）与桌面端（.auth &gt; .d-wrap）是两套 DOM，桌面适配规则一条都没命中，手机登录页仍是白卡片 + 浅色插画。
+<br/>已补 <b>.m-*</b> 一整套深色规则（夜景插画、深色卡片、输入框、按钮、演示账号胶囊），重新构建、重抓手机 4 页 0 报错，追加提交 <b>e4bcd56</b>。<span class="tip">✓ 已修正 · 双端验证</span>` }
+    ]
+  },
+  {
+    title:'8 项用户交互反馈',
+    badge:'迭代 ⑦',
+    meta:'2026-12-25 · 提交 77a7f10 / 10df7b5',
+    msgs:[
+      { who:'user', html:`帮我推荐几个用户交互反馈：用户手指停在卡片上会有什么反应以及用户点击后会有什么反应。如果有更多的交互反馈可以给我介绍一下` },
+      { who:'ai', html:`按「悬停 / 点击 / 反馈五层模型」给出推荐清单，挑出本项目还没做、最值得加的 8 项：悬停快捷操作浮现、乐观更新、触觉分层、描边点亮 + 手型指针、发布页草稿自动保存、手机按下下压、长按快捷菜单、统计数字滚动 + 成功轻庆祝。` },
+      { who:'user', html:`每项的功能的效果图都做` },
+      { who:'ai', html:`在独立分支 <b>preview/micro</b> 真实实现 8 项并双端实机抓帧：
+<ul>
+<li>悬停快捷操作浮现（☆收藏 / 复制 / 更多）；描边点亮 + 手型指针；</li>
+<li>手机按下下压（TaskCard 由旧上浮改下压回弹）；长按 500ms 底部菜单 + 中震动；</li>
+<li>乐观更新（收藏先秒变星标 + 金描边，失败回滚）；触觉分层 6 种震动节奏；</li>
+<li>发布页草稿自动保存/恢复（cc_publish_draft）；统计数字 620ms 缓出滚动 + 成功 ✓ 轻庆祝。</li>
+</ul>
+<span class="tip">实现中自修：快捷按钮半透明盖住时间 → 改实底+左向阴影；长按改派发真实 TouchEvent</span>` },
+      { who:'user', html:`开始修改` },
+      { who:'ai', html:`合并 <b>77a7f10</b> 到 main，重建单文件 740,225 字节（md5 f7a2d4b9），提交 <b>10df7b5</b>，部署并 curl 校验线上一致。<span class="tip">✓ 已上线</span>` }
+    ]
+  },
+  {
+    title:'4 项纯本地 AI 提效',
+    badge:'迭代 ⑧',
+    meta:'2026-12-25 · 提交 72f361e / d39cc5c',
+    msgs:[
+      { who:'user', html:`我想在网站中加入ai提高用户的使用效率，你有什么好的建议吗` },
+      { who:'ai', html:`先核对已有能力：前端已有 nlp.js 本地规则解析；后端 server/ai.js 已有 /api/ai/parse-task、price-hint、moderate 与 OpenAI 兼容接入（AI_API_KEY 未配置，默认纯规则）。给出 <b>A 类 · 纯本地离线可用</b> 与 <b>B 类 · 接后端大模型</b> 两层建议 + 「用户旅程 × AI 介入点」地图。
+<br/>我选择：<b>纯本地 A 类优先</b>，勾选 4 项——聊天快捷话术、一句话发单追问 + 语义搜索、智能定价建议、发布前一键体检。` },
+      { who:'ai', html:`新增纯本地核心 <b>src/utils/ai-assist.js</b>（无 DOM 依赖、离线可用、双端通用）：
+<ul>
+<li><b>priceSuggest</b>：同类已完成报酬中位数 + 0.6–1.6 倍区间，样本&lt;2 回退全站；</li>
+<li><b>checkPublish</b>：6 项体检（标题/描述/地点/截止/报酬/凭证），每项带 fix；</li>
+<li><b>chatScripts</b>：按角色 + 状态生成分组话术；</li>
+<li><b>parseQuery / semanticSearch</b>：拆类型/预算/地点/时间结构化过滤 + 关键词打分，回显 chips。</li>
+</ul>
+接入 publish.vue（缺项追问 + 定价条 + 体检卡）、search.vue（语义搜索 + 理解回显）、room.vue（场景话术面板，点选填入可编辑）。
+<br/><span class="tip">实现中自修：定价按钮显示英文 errand → 改用 activeCat.name；搜索条件过严 0 结果 → 调整示例</span>` },
+      { who:'user', html:`将功能上线并同步Github仓库` },
+      { who:'ai', html:`合并 <b>72f361e</b> 到 main，重建单文件 759,069 字节（md5 b75a84e6），提交 <b>d39cc5c</b>；部署并 curl 校验线上一致；GitHub origin/main 同步到 d39cc5c。<span class="tip">✓ 已上线 · 已同步</span>` }
+    ]
+  }
+];
+
+const app = document.getElementById('app');
+app.innerHTML = convs.map(c => `
+  <section class="chat-window">
+    <div class="cw-topbar">
+      <div class="cw-title"><span class="cw-logo">✦</span> AI 协作会话 · ${c.title}<span class="badge">${c.badge}</span></div>
+      <div class="cw-meta">${c.meta}</div>
+    </div>
+    <div class="cw-body">
+      ${c.msgs.map(m => `
+        <div class="msg ${m.who}">
+          <div class="avatar ${m.who==='user'?'av-user':'av-ai'}">${m.who==='user'?'我':'✦'}</div>
+          <div class="bubble">
+            <div class="msg-label">${m.who==='user'?'用户':'AI 助手'}</div>
+            <div class="msg-text">${m.html}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="cw-foot"><span>WorkBuddy · Prompt 历史快照（2026-12 迭代）</span><span>campus-commission</span></div>
+  </section>`).join('');
+</script>
+</body>
+</html>
