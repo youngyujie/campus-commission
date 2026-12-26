@@ -106,7 +106,8 @@ export default {
         return { text: '剩 ' + Math.max(1, Math.round(diff / 60000)) + ' 分钟', color: '#D97706' }
       }
       if (diff < 24 * 3600 * 1000) return { text: '今天 ' + hm, color: '#64748B' }
-      return { text: d.getMonth() + 1 + '月' + d.getDate() + '日 ' + hm, color: '#94A3B8' }
+      const year = d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '年' : ''
+      return { text: year + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm, color: '#94A3B8' }
     },
     action() {
       const t = this.task

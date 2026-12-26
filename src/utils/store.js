@@ -2464,7 +2464,9 @@ export function deadlineLabel(ts) {
   if (ts < Date.now()) return '已截止'
   if (sameDay) return `今天 ${hm}`
   if (isTomorrow) return `明天 ${hm}`
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`
+  // 跨年截止（如远期演示订单）带上年份，避免看成今年
+  const year = d.getFullYear() !== now.getFullYear() ? `${d.getFullYear()}年` : ''
+  return `${year}${d.getMonth() + 1}月${d.getDate()}日 ${hm}`
 }
 
 export { STEPS, BUILDINGS, buildingOf, RULES, STATUS, tint }
