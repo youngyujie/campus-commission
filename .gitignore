@@ -42,3 +42,6 @@ scripts/.tmp-token
 # 本地部署副本（含 access-key.txt 密钥与 data.json 线上数据，严禁提交）
 deploy-live/
 交接/
+
+# 作品介绍文档在线部署目录
+deploy-intro/
